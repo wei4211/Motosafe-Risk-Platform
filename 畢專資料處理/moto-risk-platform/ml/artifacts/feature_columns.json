@@ -1,0 +1,21 @@
+[
+  "hist_acc_count",
+  "hist_death_ratio",
+  "hist_injury_mean",
+  "road_class_rank",
+  "lanes_max",
+  "edge_len_mean",
+  "street_count",
+  "is_signalized",
+  "feature_year_count",
+  "hist_recent_acc_count",
+  "hist_recent_risk_level",
+  "hist_peak_ratio",
+  "hist_night_ratio",
+  "hist_weekend_ratio",
+  "hist_rain_ratio",
+  "hist_wet_road_ratio",
+  "hist_dark_ratio",
+  "hist_peak_acc_count",
+  "hist_rain_acc_count"
+]

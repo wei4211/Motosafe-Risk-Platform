@@ -1,0 +1,88 @@
+{
+  "model_name": "random_forest",
+  "display_name": "Random Forest",
+  "feature_columns": [
+    "hist_acc_count",
+    "hist_death_ratio",
+    "hist_injury_mean",
+    "road_class_rank",
+    "lanes_max",
+    "edge_len_mean",
+    "street_count",
+    "is_signalized",
+    "feature_year_count",
+    "hist_recent_acc_count",
+    "hist_recent_risk_level",
+    "hist_peak_ratio",
+    "hist_night_ratio",
+    "hist_weekend_ratio",
+    "hist_rain_ratio",
+    "hist_wet_road_ratio",
+    "hist_dark_ratio",
+    "hist_peak_acc_count",
+    "hist_rain_acc_count"
+  ],
+  "target_column": "risk_level",
+  "id_column": "osmid",
+  "risk_labels": {
+    "0": "低風險",
+    "1": "中風險",
+    "2": "高風險",
+    "3": "極高風險"
+  },
+  "feature_labels": {
+    "hist_acc_count": "歷史事故數",
+    "hist_death_ratio": "歷史死亡事故比例",
+    "hist_injury_mean": "歷史平均受傷人數",
+    "road_class_rank": "道路等級",
+    "lanes_max": "最大車道數",
+    "edge_len_mean": "連接路段平均長度",
+    "street_count": "岔路數",
+    "is_signalized": "是否有號誌",
+    "feature_year_count": "歷史特徵年份數",
+    "hist_recent_acc_count": "最近一年事故數",
+    "hist_recent_risk_level": "前一年度風險等級",
+    "hist_peak_ratio": "歷史尖峰事故比例",
+    "hist_night_ratio": "歷史夜間事故比例",
+    "hist_weekend_ratio": "歷史週末事故比例",
+    "hist_rain_ratio": "歷史雨天事故比例",
+    "hist_wet_road_ratio": "歷史濕滑路面事故比例",
+    "hist_dark_ratio": "歷史夜間或低光線事故比例",
+    "hist_peak_acc_count": "歷史尖峰事故數",
+    "hist_rain_acc_count": "歷史雨天事故數"
+  },
+  "best_params": {
+    "max_depth": 12,
+    "min_samples_leaf": 3,
+    "n_estimators": 300
+  },
+  "resampling": "class_weight",
+  "decision_policy": {
+    "class_multipliers": [
+      1.0,
+      1.2,
+      1.2,
+      0.9
+    ],
+    "cv_macro_f1": 0.4982717001437976,
+    "cv_recall_high_or_extreme_2_3": 0.8225957049486461,
+    "cv_recall_level_3": 0.7209595959595959,
+    "name": "high_risk_screening",
+    "selection_rule": "maximize_cv_macro_f1_with_cv_recall_level_3_ge_0.70",
+    "target_class": 3
+  },
+  "trained_at": "2026-07-26T00:28:49",
+  "selection_basis": "rolling_temporal_cv_on_train_windows",
+  "final_test_metrics": {
+    "accuracy": 0.5675935725969402,
+    "balanced_accuracy": 0.5241580756442874,
+    "macro_f1": 0.5235017904593244,
+    "weighted_f1": 0.5798531520968458,
+    "precision_level_3": 0.6695307336417713,
+    "recall_level_0": 0.6978021978021978,
+    "recall_level_1": 0.3050345508390918,
+    "recall_level_2": 0.503125,
+    "recall_level_3": 0.5906705539358601,
+    "recall_high_or_extreme_2_3": 0.809353507565337
+  }
+}

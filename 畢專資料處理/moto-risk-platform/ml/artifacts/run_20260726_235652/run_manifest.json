@@ -1,0 +1,10 @@
+{
+  "run_id": "run_20260726_235652",
+  "run_directory": "ml/artifacts/run_20260726_235652",
+  "created_at": "2026-07-27T01:40:17",
+  "status": "complete",
+  "data_path": "ml/features/intersection_features_ml.csv",
+  "selected_model": "random_forest",
+  "reload_prediction_match": true,
+  "resumed_postprocessing": true
+}

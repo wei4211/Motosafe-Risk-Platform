@@ -1,0 +1,10 @@
+{
+  "run_id": "run_2yr_label_span_depth_capped_20260922_101254",
+  "run_directory": "ml/artifacts/run_2yr_label_span_depth_capped_20260922_101254",
+  "created_at": "2026-09-23T04:23:37",
+  "status": "complete",
+  "data_path": "ml/features/intersection_features_ml_2yr.csv",
+  "selected_model": "extra_trees",
+  "reload_prediction_match": true,
+  "resumed_postprocessing": true
+}
