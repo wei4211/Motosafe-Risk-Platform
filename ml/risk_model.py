@@ -351,6 +351,34 @@ def split_feature_table(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     return train, test
 
 
+FEATURE_YEARS_COLUMN = "feature_years"
+
+
+def check_label_overlap(fit_df: pd.DataFrame, eval_df: pd.DataFrame, *, context: str = "") -> None:
+    """Reject a train/evaluation pair whose training labels reach past the evaluation features.
+
+    Standing at the last feature year of the evaluation window, nothing after that year has
+    happened yet. If any fit window's label year is later than that, the model was trained on
+    the future, and with a multi-year label it also shares events with the evaluation label.
+    The rule: max(label_year of fit rows) <= min(last feature year of evaluation rows).
+    Single-year windows satisfy it by construction; overlapping multi-year windows do not.
+    """
+    if LABEL_YEAR_COLUMN not in fit_df or FEATURE_YEARS_COLUMN not in eval_df:
+        return
+    fit_last_label = int(fit_df[LABEL_YEAR_COLUMN].max())
+    eval_last_feature = int(
+        eval_df[FEATURE_YEARS_COLUMN].astype(str).map(lambda s: max(int(y) for y in s.split(","))).min()
+    )
+    if fit_last_label > eval_last_feature:
+        raise ValueError(
+            f"Temporal label leakage{' (' + context + ')' if context else ''}: training labels extend to year "
+            f"{fit_last_label}, but the evaluation window's features end at {eval_last_feature}, so the model "
+            f"would be trained on events after the prediction time (and, for multi-year labels, on events that "
+            f"also appear in the evaluation label). Use training windows whose label years are all <= "
+            f"{eval_last_feature}."
+        )
+
+
 def get_xy(df: pd.DataFrame, feature_columns: list[str]) -> tuple[pd.DataFrame, np.ndarray]:
     return df[feature_columns].astype(float), df[TARGET_COLUMN].to_numpy(dtype=int)
 

@@ -33,18 +33,20 @@
 | 看某個實驗的某個模型 | `ml/experiments/實驗N_…/random_forest.py`（或 extra_trees / xgboost_model / logistic_regression），每個模型一支、幾分鐘跑完 |
 | 完整重跑某個實驗 | `ml/experiments/實驗N_…/全流程_實驗N_….py`（加 `--run` 才執行，需數小時），當時的程式碼在 `code_snapshot/ml/` |
 | 寫報告需要引用數字 | `docs/ML實驗紀錄.md`（已核對過原始檔） |
+| 在 Colab 執行 | `colab/README.md`（三步驟；notebook 在 `ml/experiments/` 各實驗資料夾，從 `00_Colab快速開始.ipynb` 開始） |
 | 看資料處理怎麼做 | `data/README.md` |
 | 對照原始計畫 | `docs/構想書/修訂版v2.pdf` |
 
-## 目前三個實驗（簡表）
+## 目前的實驗（簡表）
 
-| 實驗 | 改了什麼 | 模型 | Holdout Macro F1 |
-|---|---|---|---|
-| 0 | 單年標籤（基準） | Random Forest | 0.5116 |
-| 1 | 標籤改兩年（樹深度不限）→ 失敗中止 | — | — |
-| 2 | 樹深度上限 20 層 | Extra Trees | 0.5602 |
+| 實驗 | 改了什麼 | 模型 | Holdout Macro F1 | 備註 |
+|---|---|---|---|---|
+| 0 | 單年標籤（基準，官方版） | Random Forest | 0.5116（含 policy） | 乾淨 |
+| 1 | 標籤改兩年（樹深度不限）→ 失敗中止 | — | — | 數據遺失 |
+| 2 | 樹深度上限 20 層 | Extra Trees | 0.5602 | ⚠️ 訓練/測試標籤時間重疊，偏高，不可引用 |
+| 3 | 無洩漏協定重新比較兩年 vs 單年 | 4 個模型 | 兩年 RF 0.562／單年 RF 0.517（原始 argmax） | ✅ 要引用兩年標籤的效果請用這個 |
 
-`ml/artifacts/latest_run.json` 目前指向**實驗2**（Extra Trees）。
+`ml/artifacts/latest_run.json` 目前指向**實驗0**（單年標籤 Random Forest，無洩漏）。程式已加入防線：訓練窗標籤晚於評估窗特徵時會直接報錯。
 
 ## 怎麼跑（在這個根目錄執行）
 

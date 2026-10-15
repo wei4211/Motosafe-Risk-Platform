@@ -33,6 +33,7 @@ HAS_LABEL_SPAN_ARG = True   # 實驗0 的舊版腳本沒有 --label-span 參數
 FEATURES = "ml/features/intersection_features_ml_2yr.csv"
 TAG = "exp2"
 HANG_RISK = False
+LEAKY = True   # 實驗1/2 使用有標籤時間重疊洩漏的協定
 
 
 def main() -> None:
@@ -41,6 +42,9 @@ def main() -> None:
     ap.add_argument("--run-id", default=f"rerun_{TAG}_{datetime.now():%Y%m%d_%H%M%S}")
     ap.add_argument("--i-know-this-may-hang", action="store_true", help="確認要跑已知會卡住的設定")
     args = ap.parse_args()
+    if LEAKY:
+        print("⚠️ 此實驗的協定有『訓練/測試標籤時間重疊』洩漏（見 docs/ML實驗紀錄.md 最後一節），"
+              "數字偏高，僅供歷史重現，不可當成乾淨結果引用。\n")
 
     if HANG_RISK and args.run and not args.i_know_this_may_hang:
         sys.exit("這個實驗的設定已知會在 SHAP 步驟卡住 6 小時以上（見 README）。"

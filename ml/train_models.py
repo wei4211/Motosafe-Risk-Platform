@@ -39,6 +39,7 @@ if __package__ is None or __package__ == "":
     sys.path.append(str(Path(__file__).resolve().parents[1]))
 
 from ml.risk_model import (
+    check_label_overlap,
     CATEGORICAL_FEATURE_COLUMNS,
     CONTEXT_HISTORY_FEATURE_COLUMNS,
     CONTINUOUS_FEATURE_COLUMNS,
@@ -300,7 +301,7 @@ def predict_proba_candidate(model: Any, preprocessor: FeaturePreprocessor, x_eva
     return np.divide(proba, row_sum, out=np.full_like(proba, 0.25), where=row_sum > 0)
 
 
-def temporal_folds(train_df: pd.DataFrame) -> list[dict[str, Any]]:
+def temporal_folds(train_df: pd.DataFrame, *, strict: bool = True) -> list[dict[str, Any]]:
     if LABEL_YEAR_COLUMN not in train_df:
         raise ValueError("Formal training requires label_year for rolling temporal CV.")
     years = sorted(int(v) for v in train_df[LABEL_YEAR_COLUMN].unique())
@@ -310,13 +311,21 @@ def temporal_folds(train_df: pd.DataFrame) -> list[dict[str, Any]]:
     for pos in range(1, len(years)):
         fit_years = years[:pos]
         validation_year = years[pos]
+        fit_index = train_df.index[train_df[LABEL_YEAR_COLUMN].isin(fit_years)].to_numpy()
+        validation_index = train_df.index[train_df[LABEL_YEAR_COLUMN] == validation_year].to_numpy()
+        if strict:
+            check_label_overlap(
+                train_df.loc[fit_index],
+                train_df.loc[validation_index],
+                context=f"CV fold fit {fit_years} -> validate {validation_year}",
+            )
         folds.append(
             {
                 "fold": f"fit_{'_'.join(map(str, fit_years))}_validate_{validation_year}",
                 "fit_years": fit_years,
                 "validation_year": validation_year,
-                "fit_index": train_df.index[train_df[LABEL_YEAR_COLUMN].isin(fit_years)].to_numpy(),
-                "validation_index": train_df.index[train_df[LABEL_YEAR_COLUMN] == validation_year].to_numpy(),
+                "fit_index": fit_index,
+                "validation_index": validation_index,
             }
         )
     return folds
@@ -448,12 +457,13 @@ def run_temporal_oof(
     feature_columns: list[str],
     *,
     random_state: int,
+    strict: bool = True,
 ) -> dict[str, Any]:
     proba_parts = []
     y_parts = []
     index_parts = []
     fold_parts = []
-    fold_definitions = temporal_folds(train_df)
+    fold_definitions = temporal_folds(train_df, strict=strict)
     for fold_no, fold in enumerate(fold_definitions, start=1):
         fit_df = train_df.loc[fold["fit_index"]]
         validation_df = train_df.loc[fold["validation_index"]]
@@ -1318,7 +1328,6 @@ def main() -> None:
     output_dir = artifact_root / run_id
     if output_dir.exists():
         raise FileExistsError(f"Refusing to mix artifacts in existing run directory: {output_dir}")
-    output_dir.mkdir(parents=True)
     seeds = [int(value.strip()) for value in args.seeds.split(",") if value.strip()]
     if seeds[0] != args.random_state:
         seeds.insert(0, args.random_state)
@@ -1327,6 +1336,8 @@ def main() -> None:
     feature_columns = [col for col in FEATURE_COLUMNS if col in df.columns]
     validate_feature_columns(feature_columns)
     train_df, development_df = split_feature_table(df)
+    check_label_overlap(train_df, development_df, context="train vs development holdout")
+    output_dir.mkdir(parents=True)  # 通過洩漏檢查後才建立，失敗時不留空資料夾
     print(f"Run ID: {run_id}")
     print(f"Loaded {len(train_df):,} train rows and {len(development_df):,} development-holdout rows.")
     print(f"Features ({len(feature_columns)}): {feature_columns}")

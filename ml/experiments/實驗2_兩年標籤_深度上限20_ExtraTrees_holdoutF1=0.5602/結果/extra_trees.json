@@ -14,6 +14,7 @@
     "min_samples_leaf": 1,
     "n_estimators": 700
   },
+  "label_overlap_leakage": true,
   "cv_folds": 1,
   "cv_mean_macro_f1": 0.6228311624560561,
   "holdout": {
@@ -41,5 +42,5 @@
     "was_deployed": true,
     "holdout_macro_f1": 0.5601628833064677
   },
-  "ran_at": "2026-10-15T13:01:28"
+  "ran_at": "2026-10-15T13:31:06"
 }

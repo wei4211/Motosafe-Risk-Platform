@@ -1,0 +1,12 @@
+=== 調參2：訊息傳遞層數
+    其他參數固定為：{'hidden': 64, 'layers': 2, 'dropout': 0.3, 'lr': 0.01, 'weight_decay': 0.0005, 'epochs': 100}
+    評估方式：單年標籤乾淨滾動CV（2折×3種子），未使用 113 年 holdout
+
+  {'layers': 1}                                    MLP 0.4569   GraphSAGE 0.4580   (GraphSAGE−MLP +0.0011)
+  {'layers': 2}                                    MLP 0.4688   GraphSAGE 0.4685   (GraphSAGE−MLP -0.0003)
+  {'layers': 3}                                    MLP 0.4721   GraphSAGE 0.4626   (GraphSAGE−MLP -0.0095)
+  {'layers': 4}                                    MLP 0.4692   GraphSAGE 0.4711   (GraphSAGE−MLP +0.0019)
+
+  mlp 最佳：{'layers': 3}  CV Macro F1 0.4721
+
+  sage 最佳：{'layers': 4}  CV Macro F1 0.4711

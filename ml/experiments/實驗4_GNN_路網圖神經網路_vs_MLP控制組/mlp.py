@@ -1,0 +1,43 @@
+"""實驗4 ／ MLP（控制組） ／ 路網 GNN vs 控制組（無洩漏協定）
+
+和 GNN 用同樣的網路與訓練流程，但完全不看鄰居路口。GNN 比它好多少，才是「路網圖有沒有用」。
+
+與實驗3 完全相同的乾淨協定：
+  ① 單年標籤：用全部訓練窗（標籤 110/111/112）訓練 → 113 年 holdout
+  ② 兩年標籤：只用標籤不重疊的 train_y111 訓練 → 113 年 holdout
+原始 argmax、3 個隨機種子；超參數事先固定、不在 holdout 上調整；程式自動檢查標籤時間重疊。
+圖：ml/features/road_graph_edges.csv（路網，只來自道路幾何，沒有事故或標籤資訊）。
+
+用法（專案根目錄、先 source .venv/bin/activate）：
+    python "ml/experiments/實驗4_GNN_路網圖神經網路_vs_MLP控制組/mlp.py"
+"""
+
+# %% 1. 設定
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
+sys.path.insert(0, str(HERE.parent))
+from _gnn_common import run_gnn
+
+KIND = "mlp"              # mlp=不看鄰居 / sage=GraphSAGE / gcn=GCN
+RANDOM_GRAPH = False      # True = 把鄰居關係隨機打散（控制組）
+HYPERPARAMS = dict(          # 事先固定，不在 holdout 上調整（四個模型共用，才能只比較「怎麼看鄰居」）
+    hidden=64,               # 隱藏層寬度
+    layers=2,                # 訊息傳遞層數（GNN 即「看幾跳鄰居」）
+    dropout=0.3,
+    lr=0.01,
+    weight_decay=5e-4,
+    epochs=100,              # 固定訓練輪數（沒有乾淨的驗證集可做 early stopping）
+)
+SETTINGS = [
+    dict(name="單年標籤", features="ml/features/intersection_features_ml.csv",
+         train_windows=["train_y110", "train_y111", "train_y112"]),
+    dict(name="兩年標籤（只用不重疊的 train_y111）", features="ml/features/intersection_features_ml_2yr.csv",
+         train_windows=["train_y111"]),
+]
+
+# %% 2. 訓練與評估
+if __name__ == "__main__" or "__file__" not in globals():
+    run_gnn(exp_dir=HERE, key="mlp", display="MLP（不看鄰居，控制組）", kind=KIND, settings=SETTINGS,
+            random_graph=RANDOM_GRAPH, hp=HYPERPARAMS)

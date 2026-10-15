@@ -57,4 +57,5 @@ if __name__ == "__main__" or "__file__" not in globals():
         policy=POLICY,
         features=FEATURES,
         reference_run="ml/artifacts/run_2yr_label_span_depth_capped_20260922_101254",
+        allow_label_overlap=True,
     )

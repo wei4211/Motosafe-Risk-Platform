@@ -1,0 +1,13 @@
+=== 調參1：隱藏層寬度
+    其他參數固定為：{'hidden': 64, 'layers': 2, 'dropout': 0.3, 'lr': 0.01, 'weight_decay': 0.0005, 'epochs': 100}
+    評估方式：單年標籤乾淨滾動CV（2折×3種子），未使用 113 年 holdout
+
+  {'hidden': 16}                                   MLP 0.4700   GraphSAGE 0.4570   (GraphSAGE−MLP -0.0130)
+  {'hidden': 32}                                   MLP 0.4692   GraphSAGE 0.4634   (GraphSAGE−MLP -0.0058)
+  {'hidden': 64}                                   MLP 0.4688   GraphSAGE 0.4685   (GraphSAGE−MLP -0.0003)
+  {'hidden': 128}                                  MLP 0.4668   GraphSAGE 0.4619   (GraphSAGE−MLP -0.0049)
+  {'hidden': 256}                                  MLP 0.4587   GraphSAGE 0.4628   (GraphSAGE−MLP +0.0041)
+
+  mlp 最佳：{'hidden': 16}  CV Macro F1 0.4700
+
+  sage 最佳：{'hidden': 64}  CV Macro F1 0.4685

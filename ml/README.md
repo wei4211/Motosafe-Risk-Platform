@@ -57,6 +57,14 @@ primary experiment 保留原始 Label：
 
 `osmid`、`risk_level`、`lab_count`、`lab_death`、`danger_score`、`label_year`、`split`、`window` 與 `feature_years` 不得進入模型。`smoke_tests.py` 會從事故原表重算 `hist_recent_acc_count` 與 `hist_recent_risk_level`，確認兩者只來自 `label_year - 1`。
 
+## 跨窗標籤重疊防線（2026-10-15 新增）
+
+只檢查「每個窗內特徵早於標籤」**不足以**防洩漏。多年標籤下，訓練窗標籤可能晚於測試窗特徵，並與測試標籤共用事故年度，模型可靠靜態特徵（例如 `edge_len_mean`，近乎路口識別碼）背下重疊的標籤。
+
+規則（`ml/risk_model.py` 的 `check_label_overlap`）：**訓練窗標籤的最後一年，不得晚於評估窗特徵的最後一年**。已接入 `train_models.py`（CV 與 holdout）、`smoke_tests.py`。單年標籤自然滿足；兩年標籤在 109–113 年資料下只剩 `train_y111` 一個窗能訓練，無法做乾淨的時間 CV。
+
+詳見 `docs/ML實驗紀錄.md` 最後兩節與 `ml/experiments/分析1_*`、`實驗3_*`。
+
 ## 特徵
 
 道路與歷史聚合特徵包含：

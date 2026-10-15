@@ -1,0 +1,17 @@
+=== 調參4：dropout 與 weight_decay
+    其他參數固定為：{'hidden': 64, 'layers': 2, 'dropout': 0.3, 'lr': 0.01, 'weight_decay': 0.0005, 'epochs': 100}
+    評估方式：單年標籤乾淨滾動CV（2折×3種子），未使用 113 年 holdout
+
+  {'dropout': 0.0, 'weight_decay': 0.0}            MLP 0.4344   GraphSAGE 0.4468   (GraphSAGE−MLP +0.0125)
+  {'dropout': 0.0, 'weight_decay': 0.0005}         MLP 0.4519   GraphSAGE 0.4581   (GraphSAGE−MLP +0.0063)
+  {'dropout': 0.0, 'weight_decay': 0.005}          MLP 0.4533   GraphSAGE 0.4722   (GraphSAGE−MLP +0.0188)
+  {'dropout': 0.3, 'weight_decay': 0.0}            MLP 0.4694   GraphSAGE 0.4791   (GraphSAGE−MLP +0.0097)
+  {'dropout': 0.3, 'weight_decay': 0.0005}         MLP 0.4688   GraphSAGE 0.4685   (GraphSAGE−MLP -0.0003)
+  {'dropout': 0.3, 'weight_decay': 0.005}          MLP 0.4576   GraphSAGE 0.4532   (GraphSAGE−MLP -0.0044)
+  {'dropout': 0.5, 'weight_decay': 0.0}            MLP 0.4787   GraphSAGE 0.4860   (GraphSAGE−MLP +0.0073)
+  {'dropout': 0.5, 'weight_decay': 0.0005}         MLP 0.4752   GraphSAGE 0.4732   (GraphSAGE−MLP -0.0020)
+  {'dropout': 0.5, 'weight_decay': 0.005}          MLP 0.4610   GraphSAGE 0.4524   (GraphSAGE−MLP -0.0086)
+
+  mlp 最佳：{'dropout': 0.5, 'weight_decay': 0.0}  CV Macro F1 0.4787
+
+  sage 最佳：{'dropout': 0.5, 'weight_decay': 0.0}  CV Macro F1 0.4860

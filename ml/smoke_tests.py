@@ -19,6 +19,7 @@ from ml.risk_model import (
     SPLIT_COLUMN,
     TARGET_COLUMN,
     apply_decision_policy,
+    check_label_overlap,
     compute_shap_matrix,
     load_joblib,
     load_training_table,
@@ -68,6 +69,16 @@ def test_data_contract(feature_path: Path, data_dir: Path) -> None:
     assert not train.empty and not development.empty, "train and test/development splits must both exist"
     assert set(df[SPLIT_COLUMN].unique()) == {"train", "test"}
     assert set(df[TARGET_COLUMN].unique()) == {0, 1, 2, 3}
+
+    # 跨窗檢查：訓練窗標籤最後一年不得晚於評估窗特徵最後一年（單窗內「特徵早於標籤」不足以防洩漏）
+    label_years = sorted(int(v) for v in train["label_year"].unique())
+    for pos in range(1, len(label_years)):
+        check_label_overlap(
+            train[train["label_year"].isin(label_years[:pos])],
+            train[train["label_year"] == label_years[pos]],
+            context=f"rolling CV fit {label_years[:pos]} -> validate {label_years[pos]}",
+        )
+    check_label_overlap(train, development, context="train vs development holdout")
 
     expected_lengths = {"train_y110": 1, "train_y111": 2, "train_y112": 3, "test_y113": 3}
     for window, expected in expected_lengths.items():

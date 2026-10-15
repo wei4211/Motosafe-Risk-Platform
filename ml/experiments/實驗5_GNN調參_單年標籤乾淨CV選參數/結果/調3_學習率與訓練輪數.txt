@@ -1,0 +1,17 @@
+=== 調參3：學習率與訓練輪數
+    其他參數固定為：{'hidden': 64, 'layers': 2, 'dropout': 0.3, 'lr': 0.01, 'weight_decay': 0.0005, 'epochs': 100}
+    評估方式：單年標籤乾淨滾動CV（2折×3種子），未使用 113 年 holdout
+
+  {'lr': 0.003, 'epochs': 50}                      MLP 0.4575   GraphSAGE 0.4576   (GraphSAGE−MLP +0.0000)
+  {'lr': 0.003, 'epochs': 100}                     MLP 0.4663   GraphSAGE 0.4613   (GraphSAGE−MLP -0.0051)
+  {'lr': 0.003, 'epochs': 200}                     MLP 0.4711   GraphSAGE 0.4670   (GraphSAGE−MLP -0.0042)
+  {'lr': 0.01, 'epochs': 50}                       MLP 0.4697   GraphSAGE 0.4606   (GraphSAGE−MLP -0.0091)
+  {'lr': 0.01, 'epochs': 100}                      MLP 0.4688   GraphSAGE 0.4685   (GraphSAGE−MLP -0.0003)
+  {'lr': 0.01, 'epochs': 200}                      MLP 0.4706   GraphSAGE 0.4724   (GraphSAGE−MLP +0.0018)
+  {'lr': 0.03, 'epochs': 50}                       MLP 0.4763   GraphSAGE 0.4469   (GraphSAGE−MLP -0.0294)
+  {'lr': 0.03, 'epochs': 100}                      MLP 0.4697   GraphSAGE 0.4595   (GraphSAGE−MLP -0.0102)
+  {'lr': 0.03, 'epochs': 200}                      MLP 0.4698   GraphSAGE 0.4702   (GraphSAGE−MLP +0.0004)
+
+  mlp 最佳：{'lr': 0.03, 'epochs': 50}  CV Macro F1 0.4763
+
+  sage 最佳：{'lr': 0.01, 'epochs': 200}  CV Macro F1 0.4724

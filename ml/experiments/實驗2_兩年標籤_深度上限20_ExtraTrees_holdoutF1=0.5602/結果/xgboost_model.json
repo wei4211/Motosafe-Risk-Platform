@@ -19,6 +19,7 @@
     "reg_lambda": 5.0,
     "subsample": 0.7
   },
+  "label_overlap_leakage": true,
   "cv_folds": 1,
   "cv_mean_macro_f1": 0.5789571797434426,
   "holdout": {
@@ -45,5 +46,5 @@
     "cv_macro_f1": 0.5789571797434426,
     "was_deployed": false
   },
-  "ran_at": "2026-10-15T13:01:37"
+  "ran_at": "2026-10-15T13:31:15"
 }

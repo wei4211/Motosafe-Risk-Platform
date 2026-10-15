@@ -1,0 +1,16 @@
+=== 調參5：組合驗證
+    其他參數固定為：{'hidden': 64, 'layers': 2, 'dropout': 0.5, 'lr': 0.01, 'weight_decay': 0.0, 'epochs': 100}
+    評估方式：單年標籤乾淨滾動CV（2折×3種子），未使用 113 年 holdout
+
+  {}                                               MLP 0.4787   GraphSAGE 0.4860   (GraphSAGE−MLP +0.0073)
+  {'epochs': 200}                                  MLP 0.4857   GraphSAGE 0.4966   (GraphSAGE−MLP +0.0109)
+  {'layers': 3}                                    MLP 0.4784   GraphSAGE 0.4838   (GraphSAGE−MLP +0.0054)
+  {'layers': 4}                                    MLP 0.4801   GraphSAGE 0.4873   (GraphSAGE−MLP +0.0072)
+  {'hidden': 128}                                  MLP 0.4804   GraphSAGE 0.4835   (GraphSAGE−MLP +0.0031)
+  {'hidden': 128, 'epochs': 200}                   MLP 0.4842   GraphSAGE 0.4913   (GraphSAGE−MLP +0.0071)
+  {'epochs': 200, 'dropout': 0.6}                  MLP 0.4811   GraphSAGE 0.4972   (GraphSAGE−MLP +0.0161)
+  {'epochs': 200, 'dropout': 0.7}                  MLP 0.4718   GraphSAGE 0.4936   (GraphSAGE−MLP +0.0218)
+
+  mlp 最佳：{'epochs': 200}  CV Macro F1 0.4857
+
+  sage 最佳：{'epochs': 200, 'dropout': 0.6}  CV Macro F1 0.4972

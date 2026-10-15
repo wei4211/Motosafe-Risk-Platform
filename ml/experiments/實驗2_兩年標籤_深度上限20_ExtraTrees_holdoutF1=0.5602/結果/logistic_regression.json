@@ -11,6 +11,7 @@
   "params": {
     "C": 1.0
   },
+  "label_overlap_leakage": true,
   "cv_folds": 1,
   "cv_mean_macro_f1": 0.5721631154436573,
   "holdout": {
@@ -37,5 +38,5 @@
     "cv_macro_f1": 0.5721631154436573,
     "was_deployed": false
   },
-  "ran_at": "2026-10-15T13:00:56"
+  "ran_at": "2026-10-15T13:26:03"
 }
