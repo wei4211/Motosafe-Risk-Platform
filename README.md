@@ -30,7 +30,8 @@
 | 了解整個專案現況 | `docs/專案進度說明.md` |
 | 看每個實驗改了什麼、分數多少 | `ml/experiments/README.md`（總表）→ 點進各實驗 |
 | 查某個實驗的完整原始數據 | `docs/ML實驗紀錄.md`，或 `ml/artifacts/<run>/ml_report.md` |
-| 看某個實驗當時用的程式碼 | `ml/experiments/實驗N_…/code_snapshot/` |
+| 看某個實驗的某個模型 | `ml/experiments/實驗N_…/random_forest.py`（或 extra_trees / xgboost_model / logistic_regression），每個模型一支、幾分鐘跑完 |
+| 完整重跑某個實驗 | `ml/experiments/實驗N_…/全流程_實驗N_….py`（加 `--run` 才執行，需數小時），當時的程式碼在 `code_snapshot/ml/` |
 | 寫報告需要引用數字 | `docs/ML實驗紀錄.md`（已核對過原始檔） |
 | 看資料處理怎麼做 | `data/README.md` |
 | 對照原始計畫 | `docs/構想書/修訂版v2.pdf` |

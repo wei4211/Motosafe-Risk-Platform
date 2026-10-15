@@ -10,7 +10,12 @@
 - 特徵表：`ml/features/intersection_features_ml.csv`（41,572 列，29 個特徵）
 - 標籤：單年（train 標籤年 110/111/112，holdout 標籤年 113）
 
-## 程式碼（`code_snapshot/`）
+## 一鍵重現與程式碼
+- **各模型單獨一支檔案**：`random_forest.py`、`extra_trees.py`、`xgboost_model.py`、`logistic_regression.py`。用本實驗選出的參數只訓練該模型（不含參數搜尋與 SHAP，幾分鐘到幾十分鐘），並與原始實驗輸出的數字逐項比對（一致會顯示 ✓），結果存在 `結果/`
+- **全流程重現：`全流程_實驗0_單年標籤_RandomForest.py`**（完整重跑：4 模型參數搜尋＋消融＋SHAP，需數小時；預設只預覽指令，加 `--run` 才真的跑）
+- 該實驗當時的程式碼凍結在 `code_snapshot/ml/`，主程式會呼叫它（匯入的是快照內自己的 `risk_model.py`，不是最新版）
+
+### 快照內容（`code_snapshot/ml/`）
 - `build_ml_features.py`：舊版，時間窗寫死在 `WINDOWS` 常數，沒有 `--label-span`
 - `train_models.py`：舊版，`max_depth` 搜尋範圍含 `None`（不限深度）
 - `smoke_tests.py`：舊版（`make_label` 傳單一年份）
@@ -32,3 +37,6 @@
 | Holdout 中風險(1) Recall | 0.1589 |
 | Holdout 極高風險(3) Recall | 0.6402 |
 | 目標 Macro F1 0.65 | 未達標 |
+
+## ⚠️ 各模型檔與原始數字的差距
+各模型檔重新執行的結果與原始官方數字有小差距（最大 0.003），原因未查明，詳見 `ml/experiments/README.md` 的「各模型對照表」。官方數字以 `ml_report.md` 為準。

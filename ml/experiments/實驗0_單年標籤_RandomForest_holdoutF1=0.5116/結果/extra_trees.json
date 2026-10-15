@@ -1,0 +1,44 @@
+{
+  "model": "Extra Trees",
+  "features": "ml/features/intersection_features_ml.csv",
+  "imbalance_strategy": "balanced",
+  "policy": [
+    1.0,
+    1.0,
+    1.0,
+    0.9
+  ],
+  "params": {
+    "max_depth": 12,
+    "max_features": "sqrt",
+    "min_samples_leaf": 5,
+    "n_estimators": 1000
+  },
+  "cv_folds": 2,
+  "cv_mean_macro_f1": 0.502718241977527,
+  "holdout": {
+    "accuracy": 0.585586452419898,
+    "balanced_accuracy": 0.5266219005460944,
+    "macro_f1": 0.514934907885303,
+    "weighted_f1": 0.578918830037483,
+    "recall_high_or_extreme_2_3": 0.8484181568088033,
+    "precision_level_0": 0.7782552642887839,
+    "recall_level_0": 0.7654268808114962,
+    "f1_level_0": 0.7717877690176859,
+    "precision_level_1": 0.323747680890538,
+    "recall_level_1": 0.17226061204343535,
+    "f1_level_1": 0.22487113402061856,
+    "precision_level_2": 0.34226190476190477,
+    "recall_level_2": 0.5390625,
+    "f1_level_2": 0.4186893203883495,
+    "precision_level_3": 0.6597434331093464,
+    "recall_level_3": 0.6297376093294461,
+    "f1_level_3": 0.6443914081145584
+  },
+  "reference_run": "ml/artifacts/run_20260726_235652",
+  "reference": {
+    "cv_macro_f1": 0.5038305361772197,
+    "was_deployed": false
+  },
+  "ran_at": "2026-10-15T13:01:11"
+}

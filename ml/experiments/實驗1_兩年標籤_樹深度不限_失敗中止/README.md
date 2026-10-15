@@ -10,7 +10,12 @@
 ## 資料
 - 特徵表：`ml/features/intersection_features_ml_2yr.csv`（31,179 列 = 3 個 window × 10,393 路口；holdout 零事故比例 33.8%）
 
-## 程式碼（`code_snapshot/`）
+## 一鍵重現與程式碼
+- **本實驗沒有各模型檔**：當時只有 Extra Trees 的參數被記下，其他三個模型的參數與所有分數都隨資料夾刪除而遺失，無法重建
+- **全流程重現：`全流程_實驗1_兩年標籤_樹深度不限_失敗中止.py`**（完整重跑：4 模型參數搜尋＋消融＋SHAP，需數小時；預設只預覽指令，加 `--run` 才真的跑）
+- 該實驗當時的程式碼凍結在 `code_snapshot/ml/`，主程式會呼叫它（匯入的是快照內自己的 `risk_model.py`，不是最新版）
+
+### 快照內容（`code_snapshot/ml/`）
 - `build_ml_features.py`、`smoke_tests.py`：新版（支援兩年標籤）
 - `train_models.py`：與實驗0 相同（搜尋範圍含 `None`），為事後還原，說明同實驗0
 - 其餘檔案未修改

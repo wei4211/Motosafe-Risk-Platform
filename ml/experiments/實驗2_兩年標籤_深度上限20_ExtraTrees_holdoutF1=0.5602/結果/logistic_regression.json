@@ -1,0 +1,41 @@
+{
+  "model": "Logistic Regression",
+  "features": "ml/features/intersection_features_ml_2yr.csv",
+  "imbalance_strategy": "none",
+  "policy": [
+    1.0,
+    1.2,
+    1.2,
+    0.9
+  ],
+  "params": {
+    "C": 1.0
+  },
+  "cv_folds": 1,
+  "cv_mean_macro_f1": 0.5721631154436573,
+  "holdout": {
+    "accuracy": 0.5653805445973251,
+    "balanced_accuracy": 0.5498972546105414,
+    "macro_f1": 0.5550009745456502,
+    "weighted_f1": 0.5711730907451653,
+    "recall_high_or_extreme_2_3": 0.7974713740458015,
+    "precision_level_0": 0.6989628820960698,
+    "recall_level_0": 0.7292141230068337,
+    "f1_level_0": 0.7137681159420289,
+    "precision_level_1": 0.414320193081255,
+    "recall_level_1": 0.3830420230568985,
+    "f1_level_1": 0.39806763285024155,
+    "precision_level_2": 0.3744023538065465,
+    "recall_level_2": 0.5244719216898506,
+    "f1_level_2": 0.4369098712446352,
+    "precision_level_3": 0.8313648293963255,
+    "recall_level_3": 0.5628609506885829,
+    "f1_level_3": 0.6712582781456954
+  },
+  "reference_run": "ml/artifacts/run_2yr_label_span_depth_capped_20260922_101254",
+  "reference": {
+    "cv_macro_f1": 0.5721631154436573,
+    "was_deployed": false
+  },
+  "ran_at": "2026-10-15T13:00:56"
+}

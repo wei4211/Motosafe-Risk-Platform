@@ -240,3 +240,4 @@ Random Forest的Macro F1最高，而且極高風險Recall（0.7266）有達到�
 - `ml/artifacts` 根目錄原本散落的 39 個舊檔（更早一版的輸出）與 `artifacts_legacy_backup_20260726_234219` 一併移到 `ml/legacy/` 隔離保存，**未刪除**。`ml/artifacts/` 現在只有 `latest_run.json` 與各 `run_*` 資料夾
 - ⚠️ 副作用：`train_models.py` / `finalize_run.py` 產生報告時，「舊版與新版」段落是讀取 `ml/artifacts/` 根目錄的舊檔當比較基準。舊檔已移走，**之後新產生的報告該段會顯示「無可用舊版 artifacts」**。已產生的報告（實驗0、實驗2）內容不受影響
 - 虛擬環境 `.venv/` 隨專案提升一層，內部寫死的絕對路徑已修正並驗證可用
+- 2026-10-15：新增各實驗的「單一模型檔」與四模型對照表（含落選模型的 holdout 新數字），見 `ml/experiments/README.md`。實驗2 全數逐位核對一致；實驗0 為近似重現（差距 ≤0.003，原因未查明）。

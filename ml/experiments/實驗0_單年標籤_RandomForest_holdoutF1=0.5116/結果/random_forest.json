@@ -1,0 +1,46 @@
+{
+  "model": "Random Forest",
+  "features": "ml/features/intersection_features_ml.csv",
+  "imbalance_strategy": "balanced",
+  "policy": [
+    1.0,
+    0.9,
+    0.9,
+    0.9
+  ],
+  "params": {
+    "max_depth": 12,
+    "max_features": "sqrt",
+    "min_samples_leaf": 3,
+    "min_samples_split": 5,
+    "n_estimators": 700
+  },
+  "cv_folds": 2,
+  "cv_mean_macro_f1": 0.5028643167417376,
+  "holdout": {
+    "accuracy": 0.5932839411142115,
+    "balanced_accuracy": 0.5250717916754775,
+    "macro_f1": 0.5137451939788013,
+    "weighted_f1": 0.5799502250788273,
+    "recall_high_or_extreme_2_3": 0.8209078404401651,
+    "precision_level_0": 0.760048231511254,
+    "recall_level_0": 0.7992392223161454,
+    "f1_level_0": 0.7791512154923774,
+    "precision_level_1": 0.3297137216189536,
+    "recall_level_1": 0.1648568608094768,
+    "f1_level_1": 0.21980914774596907,
+    "precision_level_2": 0.3501658680427571,
+    "recall_level_2": 0.4947916666666667,
+    "f1_level_2": 0.41010144614720484,
+    "precision_level_3": 0.6505026611472502,
+    "recall_level_3": 0.641399416909621,
+    "f1_level_3": 0.6459189665296535
+  },
+  "reference_run": "ml/artifacts/run_20260726_235652",
+  "reference": {
+    "cv_macro_f1": 0.5060823817007589,
+    "was_deployed": true,
+    "holdout_macro_f1": 0.5116128455212757
+  },
+  "ran_at": "2026-10-15T13:01:06"
+}

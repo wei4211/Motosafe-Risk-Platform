@@ -9,7 +9,12 @@
 ## 資料
 `ml/features/intersection_features_ml_2yr.csv`（與實驗1相同）
 
-## 程式碼（`code_snapshot/`）
+## 一鍵重現與程式碼
+- **各模型單獨一支檔案**：`random_forest.py`、`extra_trees.py`、`xgboost_model.py`、`logistic_regression.py`。用本實驗選出的參數只訓練該模型（不含參數搜尋與 SHAP，幾分鐘到幾十分鐘），並與原始實驗輸出的數字逐項比對（一致會顯示 ✓），結果存在 `結果/`
+- **全流程重現：`全流程_實驗2_兩年標籤_深度上限20_ExtraTrees.py`**（完整重跑：4 模型參數搜尋＋消融＋SHAP，需數小時；預設只預覽指令，加 `--run` 才真的跑）
+- 該實驗當時的程式碼凍結在 `code_snapshot/ml/`，主程式會呼叫它（匯入的是快照內自己的 `risk_model.py`，不是最新版）
+
+### 快照內容（`code_snapshot/ml/`）
 現行版本，為當時實際使用的檔案（非還原）。
 
 ## 指令
