@@ -1,0 +1,62 @@
+# 整合機器學習與地理資訊之機車路線風險評估平台
+
+東吳大學資料科學系畢業專題。用台北市 109–113 年機車事故資料，預測路口風險等級（低／中／高／極高），再做成路線風險評估網站。
+
+## 資料夾地圖（先看這張）
+
+```
+畢專資料處理_train/
+├── README.md              ← 你現在看的這份
+├── docs/                  文件（不是程式）
+│   ├── 構想書/              原始計畫書 PDF / Word
+│   ├── 諮詢紀錄/            14 週規劃（融合版＝現用；同學原版＝參考）
+│   ├── 專案進度說明.md       目前做到哪、還沒做什麼（交給 GPT 看這份）
+│   └── ML實驗紀錄.md        每個 ML 實驗的完整數據與過程
+├── data/                  資料處理組：清洗 → 路口歸戶 → 特徵表
+├── ml/                    ML 組：訓練模型
+│   ├── *.py                 最新版程式碼
+│   ├── features/            訓練用特徵表（單年 / 兩年標籤各一份）
+│   ├── experiments/         ★ 每個實驗一個資料夾：說明 + 當時的程式碼快照
+│   ├── artifacts/           ★ 實驗輸出（報告、指標、模型）：run_* 資料夾 + latest_run.json
+│   └── legacy/              更早的舊版輸出（隔離保存，平常不用看）
+├── backend/               後端（還沒開始）
+└── frontend/              前端（還沒開始）
+```
+
+## 我想要…… 該看哪裡
+
+| 我想要 | 去這裡 |
+|---|---|
+| 了解整個專案現況 | `docs/專案進度說明.md` |
+| 看每個實驗改了什麼、分數多少 | `ml/experiments/README.md`（總表）→ 點進各實驗 |
+| 查某個實驗的完整原始數據 | `docs/ML實驗紀錄.md`，或 `ml/artifacts/<run>/ml_report.md` |
+| 看某個實驗當時用的程式碼 | `ml/experiments/實驗N_…/code_snapshot/` |
+| 寫報告需要引用數字 | `docs/ML實驗紀錄.md`（已核對過原始檔） |
+| 看資料處理怎麼做 | `data/README.md` |
+| 對照原始計畫 | `docs/構想書/修訂版v2.pdf` |
+
+## 目前三個實驗（簡表）
+
+| 實驗 | 改了什麼 | 模型 | Holdout Macro F1 |
+|---|---|---|---|
+| 0 | 單年標籤（基準） | Random Forest | 0.5116 |
+| 1 | 標籤改兩年（樹深度不限）→ 失敗中止 | — | — |
+| 2 | 樹深度上限 20 層 | Extra Trees | 0.5602 |
+
+`ml/artifacts/latest_run.json` 目前指向**實驗2**（Extra Trees）。
+
+## 怎麼跑（在這個根目錄執行）
+
+```bash
+source .venv/bin/activate          # 啟用專屬虛擬環境（VSCode 直譯器也選 .venv/bin/python）
+python ml/build_ml_features.py                  # 單年標籤特徵表
+python ml/build_ml_features.py --label-span 2   # 兩年標籤特徵表
+python ml/train_models.py --data ml/features/intersection_features_ml_2yr.csv
+```
+
+## 兩個要知道的事
+- **模型檔（`.pkl`）不在 git 裡**（單檔最大 1.4GB），只存在本機 `ml/artifacts/` 的 run 資料夾內，要自己備份。程式碼、數據、報告都有 git。
+- `data/` 裡腳本和 csv 混放是刻意的：那些腳本用「同資料夾檔名」讀寫，拆開會壞，所以沒動。
+
+## 版本控制規則
+每個新實驗：**改程式碼前先 commit 一次 → 在 `ml/experiments/` 建新資料夾存快照 → 跑完寫 README 再 commit**。失敗的實驗也保留。

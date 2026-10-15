@@ -9,8 +9,8 @@ from docx import Document
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SOURCE = ROOT / "修訂版v2.docx"
-DEFAULT_OUTPUT = ROOT / "修訂版v2_ML正式修正版.docx"
+DEFAULT_SOURCE = ROOT / "docs" / "構想書" / "修訂版v2.docx"
+DEFAULT_OUTPUT = ROOT / "docs" / "構想書" / "修訂版v2_ML正式修正版.docx"
 REQUIRED_RESULT_FILES = [
     "model_metadata.json",
     "final_test_metrics.csv",

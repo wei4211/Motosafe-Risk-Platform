@@ -3,7 +3,7 @@
 > 目的：完整保留每一次正式訓練實驗的設定與數據，供畢業專題報告引用。
 > 規則：**只新增、不刪除**——即使某次實驗失敗或中止，也記錄下來並標註原因，不會事後抹除。所有數字都直接來自實際產出的檔案（`ml_report.md`、`model_comparison.csv`等），不會用推測或記憶中的數字頂替；若某個數字沒有實際核對過，會明確標註「未核實」而不是留白假裝沒發生過。
 >
-> **各實驗的程式碼快照與說明**：`畢專資料處理/moto-risk-platform/ml/experiments/`（每個實驗一個資料夾，內有 `README.md` 與 `code_snapshot/`，總索引見該資料夾的 `README.md`）。
+> **各實驗的程式碼快照與說明**：`ml/experiments/`（每個實驗一個資料夾，內有 `README.md` 與 `code_snapshot/`，總索引見該資料夾的 `README.md`）。
 > ⚠️ 實驗0、實驗1 的程式碼快照是 2026-09-22 之後**事後還原**的：當時直接在原檔上修改、沒有先備份，專案也沒有 git。還原後已驗證舊版特徵腳本能重現原本的單年特徵表（41,572 列完全一致），但無法完全證明與 7 月實際執行的檔案逐位元組相同。實驗2 起的快照為當時實際使用的檔案。
 
 ---
@@ -64,7 +64,7 @@
 **處理**：
 1. 把誤裝進base環境的`shap`、`xgboost`解除安裝
 2. 把base環境的`pandas`還原回2.3.3（能同時滿足其他工具的版本需求）
-3. 在專案資料夾內建立獨立的虛擬環境 `moto-risk-platform/.venv/`，只在裡面安裝`ml/requirements.txt`指定的確切版本（numpy 2.3.1、pandas 2.3.3、scikit-learn 1.7.2、imbalanced-learn 0.14.2、xgboost 3.3.0、shap 0.52.0、joblib 1.5.2、matplotlib 3.10.3、python-docx 1.2.0）
+3. 在專案資料夾內建立獨立的虛擬環境 `.venv/`（專案根目錄），只在裡面安裝`ml/requirements.txt`指定的確切版本（numpy 2.3.1、pandas 2.3.3、scikit-learn 1.7.2、imbalanced-learn 0.14.2、xgboost 3.3.0、shap 0.52.0、joblib 1.5.2、matplotlib 3.10.3、python-docx 1.2.0）
 4. 之後所有訓練都改用這個虛擬環境執行（`source .venv/bin/activate`），不會再影響使用者電腦上其他專案
 
 **後續使用方式**：在VSCode裡把Python直譯器切換成 `.venv/bin/python`，就可以直接用VSCode執行/除錯這些`.py`檔案。
@@ -231,3 +231,12 @@ Random Forest的Macro F1最高，而且極高風險Recall（0.7266）有達到�
 - [ ] 決定是否要重新完整跑一次（不中斷），把`intersection_risk_predictions.csv`、正式`ml_report.md`、`run_manifest.json`補齊
 - [ ] 考慮做「三年標籤」版本增加CV fold數，驗證這次CV分數異常（road_geometry_only反常勝出）是否為單一fold的統計雜訊
 - [ ] 若最終決定採用兩年標籤方案，更新畢業專題報告正式數字時，務必同時寫清楚：(1) CV分數統計穩健度較弱這個限制 (2) 極高風險Recall略降這個取捨 (3) 語意由「預測下一年風險」變成「預測未來兩年風險」
+
+---
+
+## 附註：2026-10-15 資料夾重整
+
+- 移除重複的外層（原 `畢專資料處理/moto-risk-platform/`），專案內容提到 repo 根目錄；構想書與文件收進 `docs/`
+- `ml/artifacts` 根目錄原本散落的 39 個舊檔（更早一版的輸出）與 `artifacts_legacy_backup_20260726_234219` 一併移到 `ml/legacy/` 隔離保存，**未刪除**。`ml/artifacts/` 現在只有 `latest_run.json` 與各 `run_*` 資料夾
+- ⚠️ 副作用：`train_models.py` / `finalize_run.py` 產生報告時，「舊版與新版」段落是讀取 `ml/artifacts/` 根目錄的舊檔當比較基準。舊檔已移走，**之後新產生的報告該段會顯示「無可用舊版 artifacts」**。已產生的報告（實驗0、實驗2）內容不受影響
+- 虛擬環境 `.venv/` 隨專案提升一層，內部寫死的絕對路徑已修正並驗證可用

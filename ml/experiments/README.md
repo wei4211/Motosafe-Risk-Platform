@@ -14,7 +14,7 @@
 | [實驗1](實驗1_兩年標籤_樹深度不限_失敗中止/README.md) | 標籤時間窗改兩年 | Extra Trees（深度不限） | 未核實 | — | 失敗中止 | 已刪除（見該 README） |
 | [實驗2](實驗2_兩年標籤_深度上限20_ExtraTrees_holdoutF1=0.5602/README.md) | 樹深度上限改 20 層 | Extra Trees | 0.6228（僅1個fold，存疑） | 0.5602 | 完成 | `ml/artifacts/run_2yr_label_span_depth_capped_20260922_101254/` |
 
-完整數據與分析見專案上層的 `ML實驗紀錄.md`。
+完整數據與分析見 `docs/ML實驗紀錄.md`。
 
 ## 規則（之後每個新實驗都照做）
 1. **改程式碼之前**，先把目前的 `ml/*.py` 複製到新的 `實驗N_.../code_snapshot/`，再動手改。
