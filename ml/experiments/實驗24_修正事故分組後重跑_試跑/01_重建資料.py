@@ -78,7 +78,7 @@ print("事故數", len(acc), "100 m 內", int(acc["matched"].sum()))
 print(acc.groupby("發生年度")["matched"].agg(["size", "sum"]))
 for f in ["osm_intersections_real.csv", "osm_roads.csv"]:
     if not (DD / f).exists():
-        os.symlink(ROOT / "data" / f, DD / f)
+        os.symlink(Path("..") / f, DD / f)  # 相對路徑，換電腦也能用
 
 def run_patched(script: str, repl: list[tuple[str, str]]):
     src = (ROOT / script).read_text(encoding="utf-8")
