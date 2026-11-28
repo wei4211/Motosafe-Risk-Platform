@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"></head><body>
+<svg width="900" height="470" viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666"/></marker>
+  <style>
+    .f{fill:#eceae4;stroke:#9a9890;stroke-width:1.3}
+    .l{fill:#fde4c4;stroke:#d9893b;stroke-width:1.5}
+    .y{font-size:17px;fill:#333;text-anchor:middle}
+    .ly{font-size:17px;font-weight:600;fill:#8a4a07;text-anchor:middle}
+    .ls{font-size:12.5px;fill:#8a4a07;text-anchor:middle}
+    .row{font-size:15px;fill:#444}
+  </style>
+</defs>
+<!-- 年份欄：x = 190 + (年-109)*130，方框寬 106 -->
+<text class="t" x="40" y="40" font-size="19">訓練樣本（三個時間窗）</text>
+
+<text class="row" x="40" y="91">時間窗 1</text>
+<rect class="f" x="190" y="64" width="106" height="44" rx="8"/><text class="y" x="243" y="92">109 年</text>
+<line x1="298" y1="86" x2="318" y2="86" stroke="#666" stroke-width="1.6" marker-end="url(#a)"/>
+<rect class="l" x="320" y="60" width="106" height="52" rx="8"/><text class="ly" x="373" y="83">110 年</text><text class="ls" x="373" y="102">標籤（訓練）</text>
+
+<text class="row" x="40" y="155">時間窗 2</text>
+<rect class="f" x="190" y="128" width="106" height="44" rx="8"/><text class="y" x="243" y="156">109 年</text>
+<rect class="f" x="320" y="128" width="106" height="44" rx="8"/><text class="y" x="373" y="156">110 年</text>
+<line x1="428" y1="150" x2="448" y2="150" stroke="#666" stroke-width="1.6" marker-end="url(#a)"/>
+<rect class="l" x="450" y="124" width="106" height="52" rx="8"/><text class="ly" x="503" y="147">111 年</text><text class="ls" x="503" y="166">標籤（訓練）</text>
+
+<text class="row" x="40" y="219">時間窗 3</text>
+<rect class="f" x="190" y="192" width="106" height="44" rx="8"/><text class="y" x="243" y="220">109 年</text>
+<rect class="f" x="320" y="192" width="106" height="44" rx="8"/><text class="y" x="373" y="220">110 年</text>
+<rect class="f" x="450" y="192" width="106" height="44" rx="8"/><text class="y" x="503" y="220">111 年</text>
+<line x1="558" y1="214" x2="578" y2="214" stroke="#666" stroke-width="1.6" marker-end="url(#a)"/>
+<rect class="l" x="580" y="188" width="106" height="52" rx="8"/><text class="ly" x="633" y="211">112 年</text><text class="ls" x="633" y="230">標籤（訓練）</text>
+
+<line x1="40" y1="272" x2="860" y2="272" stroke="#ccc" stroke-width="1" stroke-dasharray="4 4"/>
+
+<text class="t" x="40" y="312" font-size="19">測試樣本</text>
+<text class="row" x="40" y="363">113 年測試</text>
+<rect class="f" x="320" y="336" width="106" height="44" rx="8"/><text class="y" x="373" y="364">110 年</text>
+<rect class="f" x="450" y="336" width="106" height="44" rx="8"/><text class="y" x="503" y="364">111 年</text>
+<rect class="f" x="580" y="336" width="106" height="44" rx="8"/><text class="y" x="633" y="364">112 年</text>
+<line x1="688" y1="358" x2="708" y2="358" stroke="#666" stroke-width="1.6" marker-end="url(#a)"/>
+<rect class="l" x="710" y="332" width="106" height="52" rx="8" style="stroke-width:2.2"/><text class="ly" x="763" y="355">113 年</text><text class="ls" x="763" y="374">標籤（測試）</text>
+
+<g font-size="14.5" fill="#444">
+  <rect class="f" x="190" y="420" width="22" height="18" rx="4"/><text x="220" y="434">灰色＝特徵年份（模型看的資料）</text>
+  <rect class="l" x="470" y="420" width="22" height="18" rx="4"/><text x="500" y="434">橘色＝風險等級標籤（答案）</text>
+</g>
+</svg></body></html>

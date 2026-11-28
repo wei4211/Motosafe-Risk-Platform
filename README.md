@@ -33,6 +33,7 @@
 | 看某個實驗的某個模型 | `ml/experiments/實驗N_…/random_forest.py`（或 extra_trees / xgboost_model / logistic_regression），每個模型一支、幾分鐘跑完 |
 | 完整重跑某個實驗 | `ml/experiments/實驗N_…/全流程_實驗N_….py`（加 `--run` 才執行，需數小時），當時的程式碼在 `code_snapshot/ml/` |
 | 寫報告需要引用數字 | `docs/ML實驗紀錄.md`（已核對過原始檔） |
+| 看所有模型與設定、成績（程式自動由結果檔產生） | `docs/模型總表.md`（重新產生：`python ml/experiments/產生模型總表.py`） |
 | 在 Colab 執行 | `colab/README.md`（三步驟；notebook 在 `ml/experiments/` 各實驗資料夾，從 `00_Colab快速開始.ipynb` 開始） |
 | 看資料處理怎麼做 | `data/README.md` |
 | 對照原始計畫 | `docs/構想書/修訂版v2.pdf` |
@@ -45,6 +46,10 @@
 | 1 | 標籤改兩年（樹深度不限）→ 失敗中止 | — | — | 數據遺失 |
 | 2 | 樹深度上限 20 層 | Extra Trees | 0.5602 | ⚠️ 訓練/測試標籤時間重疊，偏高，不可引用 |
 | 3 | 無洩漏協定重新比較兩年 vs 單年 | 4 個模型 | 兩年 RF 0.562／單年 RF 0.517（原始 argmax） | ✅ 要引用兩年標籤的效果請用這個 |
+| 4 | 路網 GNN（GraphSAGE／GCN）vs MLP、隨機圖控制組 | 2 個 GNN + 2 個控制組 | 單年 GraphSAGE 0.5234／兩年 0.5591（原始 argmax） | ✅ GNN 沒有明顯優於傳統模型 |
+| 5 | GNN 調參（單年標籤乾淨 CV 選參數） | 同實驗4 | 單年 GraphSAGE 0.5168（調參後） | ✅ CV 進步但 holdout 無改善 |
+| 6 | 新增特徵：路網位置（6欄）、鄰居事故（5欄） | 4 個傳統模型 | 例如 RF 兩年 0.5620→0.5687（+兩者） | ✅ 只有『路網位置』在 CV 一致小幅進步（+0.002～0.004），『鄰居事故』CV 反而下降；進步都很小 |
+| 7 | 經驗貝氏收縮特徵（3欄，不新增資料集） | 4 個傳統模型 | 最高仍為 RF 兩年 0.5686（+路網位置） | ✅ 對 RF／ET／LR 的 CV 沒有幫助；XGBoost 例外但不可靠。與既有年均事故率相關 0.994，幾乎重複 |
 
 `ml/artifacts/latest_run.json` 目前指向**實驗0**（單年標籤 Random Forest，無洩漏）。程式已加入防線：訓練窗標籤晚於評估窗特徵時會直接報錯。
 

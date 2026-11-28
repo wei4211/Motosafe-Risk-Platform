@@ -1,0 +1,506 @@
+
+######## 實驗15 ########
+  GLM 剔除欄位： ['feature_year_count', 'hist_recent_acc_count', 'hist_previous_acc_count', 'hist_acc_rate_per_year', 'hist_peak_acc_rate_per_year', 'hist_acc_mean_per_year', 'hist_acc_std_per_year', 'hist_acc_trend_slope', 'hist_zero_accident_years', 'hist_years_with_accident', 'hist_weighted_recent_acc_count', 'hist_rain_acc_count']
+
+== CV 折1（110→111）  訓練事故數 平均 1.864 變異數 7.905；NB alpha 0.274
+  前一年事故數（不用模型）                 F1 0.4900 極高R 0.624 top10 0.373
+  GLM Poisson                  F1 0.5091 極高R 0.640 top10 0.384 dev 1.8587
+  GLM Negative Binomial        F1 0.5137 極高R 0.640 top10 0.385 dev 2.9539
+  HGB-Poisson                  F1 0.5309 極高R 0.652 top10 0.389 dev 1.6165
+  XGBoost Poisson              F1 0.5293 極高R 0.652 top10 0.385 dev 1.4140
+  RF 分類器 argmax                F1 0.5226 極高R 0.681 top10 0.388
+  RF 分類器 期望等級＋照比例切             F1 0.5273 極高R 0.650 top10 0.388
+  GLM 剔除欄位： ['hist_acc_count', 'hist_recent_acc_count', 'hist_acc_rate_per_year', 'hist_acc_mean_per_year']
+
+== CV 折2（110+111→112）  訓練事故數 平均 1.911 變異數 8.429；NB alpha 0.229
+  前一年事故數（不用模型）                 F1 0.4959 極高R 0.647 top10 0.377
+  GLM Poisson                  F1 0.5300 極高R 0.678 top10 0.378 dev 1.3273
+  GLM Negative Binomial        F1 0.5304 極高R 0.676 top10 0.379 dev 1.3587
+  HGB-Poisson                  F1 0.5410 極高R 0.695 top10 0.396 dev 1.1981
+  XGBoost Poisson              F1 0.5418 極高R 0.698 top10 0.395 dev 1.1830
+  RF 分類器 argmax                F1 0.5276 極高R 0.749 top10 0.394
+  RF 分類器 期望等級＋照比例切             F1 0.5406 極高R 0.697 top10 0.394
+  GLM 剔除欄位： ['hist_acc_mean_per_year']
+
+== 113 年  訓練事故數 平均 1.897 變異數 8.389；NB alpha 0.205
+  前一年事故數（不用模型）                 F1 0.4897 極高R 0.644 top10 0.360
+  GLM Poisson                  F1 0.5206 極高R 0.680 top10 0.373 dev 1.3050
+  GLM Negative Binomial        F1 0.5227 極高R 0.684 top10 0.378 dev 1.3219
+  HGB-Poisson                  F1 0.5353 極高R 0.702 top10 0.388 dev 1.2064
+  XGBoost Poisson              F1 0.5345 極高R 0.701 top10 0.388 dev 1.2008
+  RF 分類器 argmax                F1 0.5303 極高R 0.706 top10 0.386
+  RF 分類器 期望等級＋照比例切             F1 0.5341 極高R 0.700 top10 0.386
+
+== CV 兩折平均
+  前一年事故數（不用模型）                 F1 0.4929 極高R 0.636 top10 0.375
+  GLM Poisson                  F1 0.5196 極高R 0.659 top10 0.381 dev 1.5930
+  GLM Negative Binomial        F1 0.5220 極高R 0.658 top10 0.382 dev 2.1563
+  HGB-Poisson                  F1 0.5359 極高R 0.673 top10 0.392 dev 1.4073
+  XGBoost Poisson              F1 0.5356 極高R 0.675 top10 0.390 dev 1.2985
+  RF 分類器 argmax                F1 0.5251 極高R 0.715 top10 0.391
+  RF 分類器 期望等級＋照比例切             F1 0.5340 極高R 0.673 top10 0.391
+結果已存到 ml/experiments/實驗25_修正資料重跑實驗15到23/實驗15_事故次數預測模型比較_老師建議一/結果/實驗15結果.json
+######## 實驗15 完成（35 秒）
+
+######## 實驗16 ########
+
+== CV 折1（110→111）
+  HGB-Poisson（一階段對照）                 macro_f1 0.5309 recall_3 0.6520 誤判成本 0.9329 極高被低估率 0.3480 Top10%_極高Recall 0.4299 poisson_deviance 1.6165
+  兩階段 A：期望次數＝P(有)×E[次數|有]            macro_f1 0.5291 recall_3 0.6527 誤判成本 0.9347 極高被低估率 0.3473 Top10%_極高Recall 0.4220 poisson_deviance 1.6239
+  兩階段 B：照流程圖分兩步切                     macro_f1 0.5266 recall_3 0.6520 誤判成本 0.9451 極高被低估率 0.3480 Top10%_極高Recall 0.4220
+  兩階段 C：RF 兩階段分類 argmax              macro_f1 0.4683 recall_3 0.6760 誤判成本 1.0854 極高被低估率 0.3240 Top10%_極高Recall 0.4253
+  兩階段 C：RF 兩階段分類 照比例切                macro_f1 0.5277 recall_3 0.6502 誤判成本 0.9385 極高被低估率 0.3498 Top10%_極高Recall 0.4253
+  Stage1 AUC 0.878；死亡路口 48 個
+   死亡預警 死亡預警分類器: AUC 0.703 PR-AUC 0.009 前5% 0.097 前10% 0.194
+   死亡預警 用期望事故數排序（兩階段 A）: AUC 0.755 PR-AUC 0.012 前5% 0.208 前10% 0.312
+
+== CV 折2（110+111→112）
+  HGB-Poisson（一階段對照）                 macro_f1 0.5410 recall_3 0.6948 誤判成本 0.8654 極高被低估率 0.3052 Top10%_極高Recall 0.4507 poisson_deviance 1.1981
+  兩階段 A：期望次數＝P(有)×E[次數|有]            macro_f1 0.5427 recall_3 0.6980 誤判成本 0.8596 極高被低估率 0.3020 Top10%_極高Recall 0.4503 poisson_deviance 1.1926
+  兩階段 B：照流程圖分兩步切                     macro_f1 0.5417 recall_3 0.7004 誤判成本 0.8671 極高被低估率 0.2996 Top10%_極高Recall 0.4496
+  兩階段 C：RF 兩階段分類 argmax              macro_f1 0.4729 recall_3 0.7419 誤判成本 0.9564 極高被低估率 0.2581 Top10%_極高Recall 0.4502
+  兩階段 C：RF 兩階段分類 照比例切                macro_f1 0.5396 recall_3 0.6939 誤判成本 0.8644 極高被低估率 0.3061 Top10%_極高Recall 0.4502
+  Stage1 AUC 0.886；死亡路口 44 個
+   死亡預警 死亡預警分類器: AUC 0.693 PR-AUC 0.009 前5% 0.106 前10% 0.265
+   死亡預警 用期望事故數排序（兩階段 A）: AUC 0.745 PR-AUC 0.013 前5% 0.220 前10% 0.303
+
+== 113 年
+  HGB-Poisson（一階段對照）                 macro_f1 0.5353 recall_3 0.7016 誤判成本 0.8371 極高被低估率 0.2984 Top10%_極高Recall 0.4672 poisson_deviance 1.2064
+  兩階段 A：期望次數＝P(有)×E[次數|有]            macro_f1 0.5343 recall_3 0.6993 誤判成本 0.8411 極高被低估率 0.3007 Top10%_極高Recall 0.4630 poisson_deviance 1.2049
+  兩階段 B：照流程圖分兩步切                     macro_f1 0.5353 recall_3 0.7003 誤判成本 0.8402 極高被低估率 0.2997 Top10%_極高Recall 0.4619
+  兩階段 C：RF 兩階段分類 argmax              macro_f1 0.4676 recall_3 0.7074 誤判成本 0.9802 極高被低估率 0.2926 Top10%_極高Recall 0.4590
+  兩階段 C：RF 兩階段分類 照比例切                macro_f1 0.5329 recall_3 0.7005 誤判成本 0.8393 極高被低估率 0.2995 Top10%_極高Recall 0.4590
+  Stage1 AUC 0.881；死亡路口 42 個
+   死亡預警 死亡預警分類器: AUC 0.747 PR-AUC 0.030 前5% 0.183 前10% 0.302
+   死亡預警 用期望事故數排序（兩階段 A）: AUC 0.779 PR-AUC 0.014 前5% 0.167 前10% 0.302
+
+== CV 兩折平均
+  HGB-Poisson（一階段對照）                 macro_f1 0.5359 recall_3 0.6734 誤判成本 0.8992 極高被低估率 0.3266 Top10%_極高Recall 0.4403 poisson_deviance 1.4073
+  兩階段 A：期望次數＝P(有)×E[次數|有]            macro_f1 0.5359 recall_3 0.6753 誤判成本 0.8971 極高被低估率 0.3247 Top10%_極高Recall 0.4362 poisson_deviance 1.4083
+  兩階段 B：照流程圖分兩步切                     macro_f1 0.5341 recall_3 0.6762 誤判成本 0.9061 極高被低估率 0.3238 Top10%_極高Recall 0.4358
+  兩階段 C：RF 兩階段分類 argmax              macro_f1 0.4706 recall_3 0.7090 誤判成本 1.0209 極高被低估率 0.2910 Top10%_極高Recall 0.4377
+  兩階段 C：RF 兩階段分類 照比例切                macro_f1 0.5337 recall_3 0.6721 誤判成本 0.9015 極高被低估率 0.3279 Top10%_極高Recall 0.4377
+結果已存到 /Users/weixiang/Desktop/畢專資料處理_train/ml/experiments/實驗25_修正資料重跑實驗15到23/實驗16_兩階段風險模型_老師建議二/結果/實驗16結果.json
+######## 實驗16 完成（49 秒）
+
+######## 實驗17 ########
+
+== CV 折1（110→111）
+  HGB-Poisson 照比例切（對照）               macro_f1 0.5309 recall_3 0.6520 誤判成本 0.9329 極高被低估率 0.3480 Top10%_極高Recall 0.4299 poisson_deviance 1.6165
+  RF 四類 argmax（對照）                   macro_f1 0.5226 recall_3 0.6811 誤判成本 0.9020 極高被低估率 0.3189 Top10%_極高Recall 0.4235
+  RF 四類 照比例切（對照）                     macro_f1 0.5273 recall_3 0.6496 誤判成本 0.9421 極高被低估率 0.3504 Top10%_極高Recall 0.4235
+  RF 四類 最小誤判成本                       macro_f1 0.4312 recall_3 0.8473 誤判成本 0.8528 極高被低估率 0.1527 Top10%_極高Recall 0.4235
+  序位 RF argmax                       macro_f1 0.3812 recall_3 0.8967 誤判成本 1.0729 極高被低估率 0.1033 Top10%_極高Recall 0.4248
+  序位 RF 照比例切                         macro_f1 0.5281 recall_3 0.6492 誤判成本 0.9388 極高被低估率 0.3508 Top10%_極高Recall 0.4248
+  序位 RF 最小誤判成本                       macro_f1 0.4203 recall_3 0.9263 誤判成本 0.8548 極高被低估率 0.0737 Top10%_極高Recall 0.4248
+  序位 HGB argmax                      macro_f1 0.4636 recall_3 0.8478 誤判成本 0.8787 極高被低估率 0.1522 Top10%_極高Recall 0.4325
+  序位 HGB 照比例切                        macro_f1 0.5319 recall_3 0.6545 誤判成本 0.9294 極高被低估率 0.3455 Top10%_極高Recall 0.4325
+  序位 HGB 最小誤判成本                      macro_f1 0.4354 recall_3 0.9158 誤判成本 0.8375 極高被低估率 0.0842 Top10%_極高Recall 0.4325
+  HGB 等級迴歸 照比例切                      macro_f1 0.5309 recall_3 0.6524 誤判成本 0.9333 極高被低估率 0.3476 Top10%_極高Recall 0.4092
+
+== CV 折2（110+111→112）
+  HGB-Poisson 照比例切（對照）               macro_f1 0.5410 recall_3 0.6948 誤判成本 0.8654 極高被低估率 0.3052 Top10%_極高Recall 0.4507 poisson_deviance 1.1981
+  RF 四類 argmax（對照）                   macro_f1 0.5276 recall_3 0.7490 誤判成本 0.7992 極高被低估率 0.2510 Top10%_極高Recall 0.4488
+  RF 四類 照比例切（對照）                     macro_f1 0.5406 recall_3 0.6973 誤判成本 0.8611 極高被低估率 0.3027 Top10%_極高Recall 0.4488
+  RF 四類 最小誤判成本                       macro_f1 0.4347 recall_3 0.8935 誤判成本 0.8227 極高被低估率 0.1065 Top10%_極高Recall 0.4488
+  序位 RF argmax                       macro_f1 0.3994 recall_3 0.9185 誤判成本 0.9629 極高被低估率 0.0815 Top10%_極高Recall 0.4488
+  序位 RF 照比例切                         macro_f1 0.5383 recall_3 0.6912 誤判成本 0.8656 極高被低估率 0.3088 Top10%_極高Recall 0.4488
+  序位 RF 最小誤判成本                       macro_f1 0.4326 recall_3 0.9404 誤判成本 0.8228 極高被低估率 0.0596 Top10%_極高Recall 0.4488
+  序位 HGB argmax                      macro_f1 0.5021 recall_3 0.7508 誤判成本 0.8966 極高被低估率 0.2492 Top10%_極高Recall 0.4502
+  序位 HGB 照比例切                        macro_f1 0.5410 recall_3 0.6959 誤判成本 0.8637 極高被低估率 0.3041 Top10%_極高Recall 0.4502
+  序位 HGB 最小誤判成本                      macro_f1 0.4940 recall_3 0.8596 誤判成本 0.7681 極高被低估率 0.1404 Top10%_極高Recall 0.4502
+  HGB 等級迴歸 照比例切                      macro_f1 0.5398 recall_3 0.6957 誤判成本 0.8668 極高被低估率 0.3043 Top10%_極高Recall 0.4467
+
+== 113 年
+  HGB-Poisson 照比例切（對照）               macro_f1 0.5353 recall_3 0.7016 誤判成本 0.8371 極高被低估率 0.2984 Top10%_極高Recall 0.4672 poisson_deviance 1.2064
+  RF 四類 argmax（對照）                   macro_f1 0.5303 recall_3 0.7057 誤判成本 0.8164 極高被低估率 0.2943 Top10%_極高Recall 0.4617
+  RF 四類 照比例切（對照）                     macro_f1 0.5341 recall_3 0.7001 誤判成本 0.8390 極高被低估率 0.2999 Top10%_極高Recall 0.4617
+  RF 四類 最小誤判成本                       macro_f1 0.4444 recall_3 0.8540 誤判成本 0.8249 極高被低估率 0.1460 Top10%_極高Recall 0.4617
+  序位 RF argmax                       macro_f1 0.3953 recall_3 0.8947 誤判成本 0.9857 極高被低估率 0.1053 Top10%_極高Recall 0.4584
+  序位 RF 照比例切                         macro_f1 0.5352 recall_3 0.7020 誤判成本 0.8357 極高被低估率 0.2980 Top10%_極高Recall 0.4584
+  序位 RF 最小誤判成本                       macro_f1 0.4377 recall_3 0.9166 誤判成本 0.8215 極高被低估率 0.0834 Top10%_極高Recall 0.4584
+  序位 HGB argmax                      macro_f1 0.4913 recall_3 0.7134 誤判成本 0.9159 極高被低估率 0.2866 Top10%_極高Recall 0.4671
+  序位 HGB 照比例切                        macro_f1 0.5358 recall_3 0.7030 誤判成本 0.8380 極高被低估率 0.2970 Top10%_極高Recall 0.4671
+  序位 HGB 最小誤判成本                      macro_f1 0.4868 recall_3 0.8305 誤判成本 0.7878 極高被低估率 0.1695 Top10%_極高Recall 0.4671
+  HGB 等級迴歸 照比例切                      macro_f1 0.5353 recall_3 0.6993 誤判成本 0.8381 極高被低估率 0.3007 Top10%_極高Recall 0.4684
+
+== CV 兩折平均
+  HGB-Poisson 照比例切（對照）               macro_f1 0.5359 recall_3 0.6734 誤判成本 0.8992 極高被低估率 0.3266 Top10%_極高Recall 0.4403 poisson_deviance 1.4073
+  RF 四類 argmax（對照）                   macro_f1 0.5251 recall_3 0.7151 誤判成本 0.8506 極高被低估率 0.2849 Top10%_極高Recall 0.4361
+  RF 四類 照比例切（對照）                     macro_f1 0.5340 recall_3 0.6734 誤判成本 0.9016 極高被低估率 0.3266 Top10%_極高Recall 0.4361
+  RF 四類 最小誤判成本                       macro_f1 0.4329 recall_3 0.8704 誤判成本 0.8378 極高被低估率 0.1296 Top10%_極高Recall 0.4361
+  序位 RF argmax                       macro_f1 0.3903 recall_3 0.9076 誤判成本 1.0179 極高被低估率 0.0924 Top10%_極高Recall 0.4368
+  序位 RF 照比例切                         macro_f1 0.5332 recall_3 0.6702 誤判成本 0.9022 極高被低估率 0.3298 Top10%_極高Recall 0.4368
+  序位 RF 最小誤判成本                       macro_f1 0.4265 recall_3 0.9333 誤判成本 0.8388 極高被低估率 0.0667 Top10%_極高Recall 0.4368
+  序位 HGB argmax                      macro_f1 0.4829 recall_3 0.7993 誤判成本 0.8877 極高被低估率 0.2007 Top10%_極高Recall 0.4414
+  序位 HGB 照比例切                        macro_f1 0.5364 recall_3 0.6752 誤判成本 0.8965 極高被低估率 0.3248 Top10%_極高Recall 0.4414
+  序位 HGB 最小誤判成本                      macro_f1 0.4647 recall_3 0.8877 誤判成本 0.8028 極高被低估率 0.1123 Top10%_極高Recall 0.4414
+  HGB 等級迴歸 照比例切                      macro_f1 0.5353 recall_3 0.6740 誤判成本 0.9000 極高被低估率 0.3260 Top10%_極高Recall 0.4279
+結果已存到 /Users/weixiang/Desktop/畢專資料處理_train/ml/experiments/實驗25_修正資料重跑實驗15到23/實驗17_序位分類與誤判成本_老師建議三/結果/實驗17結果.json
+######## 實驗17 完成（91 秒）
+
+######## 實驗18 ########
+
+== CV 折1（110→111）
+  歷史年均事故數 K/T（不收縮）                   macro_f1 0.5192 recall_3 0.6540 誤判成本 0.9786 極高被低估率 0.3460 Top10%_極高Recall 0.4265 poisson_deviance 3.1176
+  SPF：NB GLM（只用道路／路網／設施）             macro_f1 0.4153 recall_3 0.4571 誤判成本 1.4211 極高被低估率 0.5429 Top10%_極高Recall 0.2858 poisson_deviance 2.4717
+  EB（SPF＝NB GLM）                     macro_f1 0.5285 recall_3 0.6570 誤判成本 0.9383 極高被低估率 0.3430 Top10%_極高Recall 0.4314 poisson_deviance 1.2853
+  SPF：HGB-Poisson（只用道路／路網／設施）        macro_f1 0.4692 recall_3 0.5556 誤判成本 1.1725 極高被低估率 0.4444 Top10%_極高Recall 0.3638 poisson_deviance 1.8168
+  EB（SPF＝HGB-Poisson）                macro_f1 0.5303 recall_3 0.6514 誤判成本 0.9287 極高被低估率 0.3486 Top10%_極高Recall 0.4302 poisson_deviance 1.2657
+  HGB-Poisson 全部 44 特徵（對照）           macro_f1 0.5309 recall_3 0.6520 誤判成本 0.9329 極高被低估率 0.3480 Top10%_極高Recall 0.4299 poisson_deviance 1.6165
+  NB GLM α 0.935 平均 w 0.303｜HGB SPF α 0.372 平均 w 0.519
+
+== CV 折2（110+111→112）
+  歷史年均事故數 K/T（不收縮）                   macro_f1 0.5376 recall_3 0.6983 誤判成本 0.8723 極高被低估率 0.3017 Top10%_極高Recall 0.4523 poisson_deviance 2.2247
+  SPF：NB GLM（只用道路／路網／設施）             macro_f1 0.4117 recall_3 0.4554 誤判成本 1.3928 極高被低估率 0.5446 Top10%_極高Recall 0.2865 poisson_deviance 2.4208
+  EB（SPF＝NB GLM）                     macro_f1 0.5423 recall_3 0.6941 誤判成本 0.8596 極高被低估率 0.3059 Top10%_極高Recall 0.4465 poisson_deviance 1.1949
+  SPF：HGB-Poisson（只用道路／路網／設施）        macro_f1 0.4857 recall_3 0.6137 誤判成本 1.0569 極高被低估率 0.3863 Top10%_極高Recall 0.4036 poisson_deviance 1.5554
+  EB（SPF＝HGB-Poisson）                macro_f1 0.5357 recall_3 0.6936 誤判成本 0.8756 極高被低估率 0.3064 Top10%_極高Recall 0.4470 poisson_deviance 1.2109
+  HGB-Poisson 全部 44 特徵（對照）           macro_f1 0.5410 recall_3 0.6948 誤判成本 0.8654 極高被低估率 0.3052 Top10%_極高Recall 0.4507 poisson_deviance 1.1981
+  NB GLM α 0.931 平均 w 0.231｜HGB SPF α 0.201 平均 w 0.570
+
+== 113 年
+  歷史年均事故數 K/T（不收縮）                   macro_f1 0.5290 recall_3 0.7032 誤判成本 0.8613 極高被低估率 0.2968 Top10%_極高Recall 0.4680 poisson_deviance 2.2582
+  SPF：NB GLM（只用道路／路網／設施）             macro_f1 0.4085 recall_3 0.4663 誤判成本 1.3485 極高被低估率 0.5337 Top10%_極高Recall 0.2905 poisson_deviance 2.2992
+  EB（SPF＝NB GLM）                     macro_f1 0.5307 recall_3 0.7032 誤判成本 0.8457 極高被低估率 0.2968 Top10%_極高Recall 0.4651 poisson_deviance 1.2391
+  SPF：HGB-Poisson（只用道路／路網／設施）        macro_f1 0.4941 recall_3 0.6407 誤判成本 0.9960 極高被低估率 0.3593 Top10%_極高Recall 0.4273 poisson_deviance 1.4954
+  EB（SPF＝HGB-Poisson）                macro_f1 0.5335 recall_3 0.7003 誤判成本 0.8467 極高被低估率 0.2997 Top10%_極高Recall 0.4647 poisson_deviance 1.2404
+  HGB-Poisson 全部 44 特徵（對照）           macro_f1 0.5353 recall_3 0.7016 誤判成本 0.8371 極高被低估率 0.2984 Top10%_極高Recall 0.4672 poisson_deviance 1.2064
+  NB GLM α 0.934 平均 w 0.233｜HGB SPF α 0.218 平均 w 0.555
+
+== CV 兩折平均
+  歷史年均事故數 K/T（不收縮）                   macro_f1 0.5284 recall_3 0.6762 誤判成本 0.9255 極高被低估率 0.3238 Top10%_極高Recall 0.4394 poisson_deviance 2.6712
+  SPF：NB GLM（只用道路／路網／設施）             macro_f1 0.4135 recall_3 0.4562 誤判成本 1.4070 極高被低估率 0.5438 Top10%_極高Recall 0.2861 poisson_deviance 2.4463
+  EB（SPF＝NB GLM）                     macro_f1 0.5354 recall_3 0.6755 誤判成本 0.8990 極高被低估率 0.3245 Top10%_極高Recall 0.4389 poisson_deviance 1.2401
+  SPF：HGB-Poisson（只用道路／路網／設施）        macro_f1 0.4775 recall_3 0.5846 誤判成本 1.1147 極高被低估率 0.4154 Top10%_極高Recall 0.3837 poisson_deviance 1.6861
+  EB（SPF＝HGB-Poisson）                macro_f1 0.5330 recall_3 0.6725 誤判成本 0.9021 極高被低估率 0.3275 Top10%_極高Recall 0.4386 poisson_deviance 1.2383
+  HGB-Poisson 全部 44 特徵（對照）           macro_f1 0.5359 recall_3 0.6734 誤判成本 0.8992 極高被低估率 0.3266 Top10%_極高Recall 0.4403 poisson_deviance 1.4073
+結果已存到 /Users/weixiang/Desktop/畢專資料處理_train/ml/experiments/實驗25_修正資料重跑實驗15到23/實驗18_經驗貝氏估計_老師建議五/結果/實驗18結果.json
+######## 實驗18 完成（22 秒）
+
+######## 實驗19 ########
+== A. 轉移矩陣（四年合計，列＝今年，欄＝明年）
+        明年低    明年中    明年高   明年極高
+今年低   0.730  0.177  0.077  0.016
+今年中   0.426  0.265  0.230  0.078
+今年高   0.192  0.230  0.351  0.228
+今年極高  0.040  0.092  0.247  0.621
+  109→110 維持同級 0.550
+  110→111 維持同級 0.547
+  111→112 維持同級 0.555
+  112→113 維持同級 0.552
+
+== B. CV 折1（110→111）
+  去年等級（不用模型）                         macro_f1 0.4898 recall_3 0.6244 誤判成本 1.0945 極高被低估率 0.3756 Top10%_極高Recall 0.4038
+  RF argmax                          macro_f1 0.5226 recall_3 0.6811 誤判成本 0.9020 極高被低估率 0.3189 Top10%_極高Recall 0.4235
+  RF 照比例切                            macro_f1 0.5273 recall_3 0.6496 誤判成本 0.9421 極高被低估率 0.3504 Top10%_極高Recall 0.4235
+  HGB-Poisson 照比例切                   macro_f1 0.5309 recall_3 0.6520 誤判成本 0.9329 極高被低估率 0.3480 Top10%_極高Recall 0.4299 poisson_deviance 1.6165
+  XGBoost Poisson 照比例切               macro_f1 0.5293 recall_3 0.6519 誤判成本 0.9355 極高被低估率 0.3481 Top10%_極高Recall 0.4242 poisson_deviance 1.4140
+
+== B. CV 折2（110+111→112）
+  去年等級（不用模型）                         macro_f1 0.4975 recall_3 0.6605 誤判成本 1.0084 極高被低估率 0.3395 Top10%_極高Recall 0.4203
+  RF argmax                          macro_f1 0.5276 recall_3 0.7490 誤判成本 0.7992 極高被低估率 0.2510 Top10%_極高Recall 0.4488
+  RF 照比例切                            macro_f1 0.5406 recall_3 0.6973 誤判成本 0.8611 極高被低估率 0.3027 Top10%_極高Recall 0.4488
+  HGB-Poisson 照比例切                   macro_f1 0.5410 recall_3 0.6948 誤判成本 0.8654 極高被低估率 0.3052 Top10%_極高Recall 0.4507 poisson_deviance 1.1981
+  XGBoost Poisson 照比例切               macro_f1 0.5418 recall_3 0.6983 誤判成本 0.8625 極高被低估率 0.3017 Top10%_極高Recall 0.4482 poisson_deviance 1.1830
+
+== B. 113 年
+  去年等級（不用模型）                         macro_f1 0.4921 recall_3 0.6346 誤判成本 1.0082 極高被低估率 0.3654 Top10%_極高Recall 0.4236
+  RF argmax                          macro_f1 0.5303 recall_3 0.7057 誤判成本 0.8164 極高被低估率 0.2943 Top10%_極高Recall 0.4617
+  RF 照比例切                            macro_f1 0.5341 recall_3 0.7001 誤判成本 0.8390 極高被低估率 0.2999 Top10%_極高Recall 0.4617
+  HGB-Poisson 照比例切                   macro_f1 0.5353 recall_3 0.7016 誤判成本 0.8371 極高被低估率 0.2984 Top10%_極高Recall 0.4672 poisson_deviance 1.2064
+  XGBoost Poisson 照比例切               macro_f1 0.5345 recall_3 0.7012 誤判成本 0.8381 極高被低估率 0.2988 Top10%_極高Recall 0.4659 poisson_deviance 1.2008
+
+== B. CV 兩折平均
+  去年等級（不用模型）                         macro_f1 0.4937 recall_3 0.6425 誤判成本 1.0514 極高被低估率 0.3575 Top10%_極高Recall 0.4120
+  RF argmax                          macro_f1 0.5251 recall_3 0.7151 誤判成本 0.8506 極高被低估率 0.2849 Top10%_極高Recall 0.4361
+  RF 照比例切                            macro_f1 0.5340 recall_3 0.6734 誤判成本 0.9016 極高被低估率 0.3266 Top10%_極高Recall 0.4361
+  HGB-Poisson 照比例切                   macro_f1 0.5359 recall_3 0.6734 誤判成本 0.8992 極高被低估率 0.3266 Top10%_極高Recall 0.4403 poisson_deviance 1.4073
+  XGBoost Poisson 照比例切               macro_f1 0.5356 recall_3 0.6751 誤判成本 0.8990 極高被低估率 0.3249 Top10%_極高Recall 0.4362 poisson_deviance 1.2985
+
+== C. 總表（CV 兩折平均）
+                         macro_f1  recall_3    誤判成本  平均等級誤差  極高被低估率  極高嚴重低估率  Top10%_極高Recall  Top20%_極高Recall  Top10%_事故涵蓋率  spearman  poisson_deviance
+去年等級（不用模型）                 0.4937    0.6425  1.0514  0.5778  0.3575   0.1205           0.4120           0.6626        0.3750    0.6886               NaN
+RF argmax                  0.5251    0.7151  0.8506  0.5233  0.2849   0.0511           0.4361           0.6995        0.3908    0.7629               NaN
+RF 照比例切                    0.5340    0.6734  0.9016  0.4953  0.3266   0.0763           0.4361           0.6995        0.3908    0.7629               NaN
+HGB-Poisson 照比例切           0.5359    0.6734  0.8992  0.4941  0.3266   0.0788           0.4403           0.7029        0.3922    0.7630            1.4073
+XGBoost Poisson 照比例切       0.5356    0.6751  0.8990  0.4941  0.3249   0.0781           0.4362           0.7024        0.3901    0.7626            1.2985
+兩階段 A：期望次數＝P(有)×E[次數|有]    0.5359    0.6753  0.8971  0.4931  0.3247   0.0777           0.4362           0.7028        0.3892    0.7626            1.4083
+兩階段 B：照流程圖分兩步切             0.5341    0.6762  0.9061  0.4978  0.3238   0.0812           0.4358           0.7017        0.3890    0.7600               NaN
+序位 HGB 照比例切                0.5364    0.6752  0.8965  0.4929  0.3248   0.0774           0.4414           0.7029        0.3931    0.7639               NaN
+序位 HGB 最小誤判成本              0.4647    0.8877  0.8028  0.6622  0.1123   0.0150           0.4414           0.7029        0.3931    0.7639               NaN
+RF 四類 最小誤判成本               0.4329    0.8704  0.8378  0.7327  0.1296   0.0094           0.4361           0.6995        0.3908    0.7629               NaN
+EB（SPF＝NB GLM）             0.5354    0.6755  0.8990  0.4938  0.3245   0.0746           0.4389           0.7029        0.3924    0.7594            1.2401
+EB（SPF＝HGB-Poisson）        0.5330    0.6725  0.9021  0.4957  0.3275   0.0749           0.4386           0.7004        0.3925    0.7611            1.2383
+
+== C. 總表（113 年）
+                         macro_f1  recall_3    誤判成本  平均等級誤差  極高被低估率  極高嚴重低估率  Top10%_極高Recall  Top20%_極高Recall  Top10%_事故涵蓋率  spearman  poisson_deviance
+去年等級（不用模型）                 0.4921    0.6346  1.0082  0.5826  0.3654   0.1205           0.4236           0.6634        0.3597    0.6717               NaN
+RF argmax                  0.5303    0.7057  0.8164  0.5160  0.2943   0.0469           0.4617           0.7226        0.3865    0.7503               NaN
+RF 照比例切                    0.5341    0.7001  0.8390  0.4969  0.2999   0.0638           0.4617           0.7226        0.3865    0.7503               NaN
+HGB-Poisson 照比例切           0.5353    0.7016  0.8371  0.4961  0.2984   0.0636           0.4672           0.7255        0.3882    0.7495            1.2064
+XGBoost Poisson 照比例切       0.5345    0.7012  0.8381  0.4966  0.2988   0.0651           0.4659           0.7226        0.3877    0.7504            1.2008
+兩階段 A：期望次數＝P(有)×E[次數|有]    0.5343    0.6993  0.8411  0.4981  0.3007   0.0646           0.4630           0.7251        0.3868    0.7497            1.2049
+兩階段 B：照流程圖分兩步切             0.5353    0.7003  0.8402  0.4974  0.2997   0.0653           0.4619           0.7251        0.3861    0.7490               NaN
+序位 HGB 照比例切                0.5358    0.7030  0.8380  0.4966  0.2970   0.0642           0.4671           0.7258        0.3879    0.7500               NaN
+序位 HGB 最小誤判成本              0.4868    0.8305  0.7878  0.6104  0.1695   0.0219           0.4671           0.7258        0.3879    0.7500               NaN
+RF 四類 最小誤判成本               0.4444    0.8540  0.8249  0.7125  0.1460   0.0115           0.4617           0.7226        0.3865    0.7503               NaN
+EB（SPF＝NB GLM）             0.5307    0.7032  0.8457  0.5010  0.2968   0.0622           0.4651           0.7239        0.3872    0.7450            1.2391
+EB（SPF＝HGB-Poisson）        0.5335    0.7003  0.8467  0.5013  0.2997   0.0703           0.4647           0.7278        0.3877    0.7467            1.2404
+結果已存到 /Users/weixiang/Desktop/畢專資料處理_train/ml/experiments/實驗25_修正資料重跑實驗15到23/實驗19_新評估指標與等級轉移矩陣_老師建議六/結果/實驗19結果.json
+######## 實驗19 完成（30 秒）
+
+######## 實驗20 ########
+
+== 原本 44 特徵｜CV 折1（110→111）
+  RF argmax                          macro_f1 0.5226 recall_3 0.6811 誤判成本 0.9020 極高被低估率 0.3189 Top10%_極高Recall 0.4235
+  RF 照比例切                            macro_f1 0.5273 recall_3 0.6496 誤判成本 0.9421 極高被低估率 0.3504 Top10%_極高Recall 0.4235
+  HGB-Poisson 照比例切                   macro_f1 0.5309 recall_3 0.6520 誤判成本 0.9329 極高被低估率 0.3480 Top10%_極高Recall 0.4299 poisson_deviance 1.6165
+  XGBoost Poisson 照比例切               macro_f1 0.5293 recall_3 0.6519 誤判成本 0.9355 極高被低估率 0.3481 Top10%_極高Recall 0.4242 poisson_deviance 1.4140
+  序位 HGB 照比例切                        macro_f1 0.5319 recall_3 0.6545 誤判成本 0.9294 極高被低估率 0.3455 Top10%_極高Recall 0.4325
+
+== 原本 44 特徵｜CV 折2（110+111→112）
+  RF argmax                          macro_f1 0.5276 recall_3 0.7490 誤判成本 0.7992 極高被低估率 0.2510 Top10%_極高Recall 0.4488
+  RF 照比例切                            macro_f1 0.5406 recall_3 0.6973 誤判成本 0.8611 極高被低估率 0.3027 Top10%_極高Recall 0.4488
+  HGB-Poisson 照比例切                   macro_f1 0.5410 recall_3 0.6948 誤判成本 0.8654 極高被低估率 0.3052 Top10%_極高Recall 0.4507 poisson_deviance 1.1981
+  XGBoost Poisson 照比例切               macro_f1 0.5418 recall_3 0.6983 誤判成本 0.8625 極高被低估率 0.3017 Top10%_極高Recall 0.4482 poisson_deviance 1.1830
+  序位 HGB 照比例切                        macro_f1 0.5410 recall_3 0.6959 誤判成本 0.8637 極高被低估率 0.3041 Top10%_極高Recall 0.4502
+
+== 原本 44 特徵｜113 年
+  RF argmax                          macro_f1 0.5303 recall_3 0.7057 誤判成本 0.8164 極高被低估率 0.2943 Top10%_極高Recall 0.4617
+  RF 照比例切                            macro_f1 0.5341 recall_3 0.7001 誤判成本 0.8390 極高被低估率 0.2999 Top10%_極高Recall 0.4617
+  HGB-Poisson 照比例切                   macro_f1 0.5353 recall_3 0.7016 誤判成本 0.8371 極高被低估率 0.2984 Top10%_極高Recall 0.4672 poisson_deviance 1.2064
+  XGBoost Poisson 照比例切               macro_f1 0.5345 recall_3 0.7012 誤判成本 0.8381 極高被低估率 0.2988 Top10%_極高Recall 0.4659 poisson_deviance 1.2008
+  序位 HGB 照比例切                        macro_f1 0.5358 recall_3 0.7030 誤判成本 0.8380 極高被低估率 0.2970 Top10%_極高Recall 0.4671
+
+== 原本 44 特徵｜CV 兩折平均
+  RF argmax                          macro_f1 0.5251 recall_3 0.7151 誤判成本 0.8506 極高被低估率 0.2849 Top10%_極高Recall 0.4361
+  RF 照比例切                            macro_f1 0.5340 recall_3 0.6734 誤判成本 0.9016 極高被低估率 0.3266 Top10%_極高Recall 0.4361
+  HGB-Poisson 照比例切                   macro_f1 0.5359 recall_3 0.6734 誤判成本 0.8992 極高被低估率 0.3266 Top10%_極高Recall 0.4403 poisson_deviance 1.4073
+  XGBoost Poisson 照比例切               macro_f1 0.5356 recall_3 0.6751 誤判成本 0.8990 極高被低估率 0.3249 Top10%_極高Recall 0.4362 poisson_deviance 1.2985
+  序位 HGB 照比例切                        macro_f1 0.5364 recall_3 0.6752 誤判成本 0.8965 極高被低估率 0.3248 Top10%_極高Recall 0.4414
+
+== ＋暴露代理（49）｜CV 折1（110→111）
+  RF argmax                          macro_f1 0.5277 recall_3 0.6724 誤判成本 0.8978 極高被低估率 0.3276 Top10%_極高Recall 0.4274
+  RF 照比例切                            macro_f1 0.5336 recall_3 0.6578 誤判成本 0.9284 極高被低估率 0.3422 Top10%_極高Recall 0.4274
+  HGB-Poisson 照比例切                   macro_f1 0.5338 recall_3 0.6604 誤判成本 0.9253 極高被低估率 0.3396 Top10%_極高Recall 0.4302 poisson_deviance 1.2891
+  XGBoost Poisson 照比例切               macro_f1 0.5336 recall_3 0.6598 誤判成本 0.9266 極高被低估率 0.3402 Top10%_極高Recall 0.4291 poisson_deviance 1.2519
+  序位 HGB 照比例切                        macro_f1 0.5340 recall_3 0.6588 誤判成本 0.9226 極高被低估率 0.3412 Top10%_極高Recall 0.4243
+
+== ＋暴露代理（49）｜CV 折2（110+111→112）
+  RF argmax                          macro_f1 0.5334 recall_3 0.7394 誤判成本 0.7977 極高被低估率 0.2606 Top10%_極高Recall 0.4493
+  RF 照比例切                            macro_f1 0.5406 recall_3 0.6978 誤判成本 0.8585 極高被低估率 0.3022 Top10%_極高Recall 0.4493
+  HGB-Poisson 照比例切                   macro_f1 0.5440 recall_3 0.7001 誤判成本 0.8578 極高被低估率 0.2999 Top10%_極高Recall 0.4503 poisson_deviance 1.1910
+  XGBoost Poisson 照比例切               macro_f1 0.5432 recall_3 0.6985 誤判成本 0.8575 極高被低估率 0.3015 Top10%_極高Recall 0.4479 poisson_deviance 1.1765
+  序位 HGB 照比例切                        macro_f1 0.5436 recall_3 0.7013 誤判成本 0.8577 極高被低估率 0.2987 Top10%_極高Recall 0.4482
+
+== ＋暴露代理（49）｜113 年
+  RF argmax                          macro_f1 0.5290 recall_3 0.7024 誤判成本 0.8182 極高被低估率 0.2976 Top10%_極高Recall 0.4638
+  RF 照比例切                            macro_f1 0.5354 recall_3 0.7014 誤判成本 0.8384 極高被低估率 0.2986 Top10%_極高Recall 0.4638
+  HGB-Poisson 照比例切                   macro_f1 0.5352 recall_3 0.7012 誤判成本 0.8376 極高被低估率 0.2988 Top10%_極高Recall 0.4663 poisson_deviance 1.2007
+  XGBoost Poisson 照比例切               macro_f1 0.5351 recall_3 0.7012 誤判成本 0.8384 極高被低估率 0.2988 Top10%_極高Recall 0.4659 poisson_deviance 1.1942
+  序位 HGB 照比例切                        macro_f1 0.5344 recall_3 0.6989 誤判成本 0.8393 極高被低估率 0.3011 Top10%_極高Recall 0.4692
+
+== ＋暴露代理（49）｜CV 兩折平均
+  RF argmax                          macro_f1 0.5306 recall_3 0.7059 誤判成本 0.8478 極高被低估率 0.2941 Top10%_極高Recall 0.4384
+  RF 照比例切                            macro_f1 0.5371 recall_3 0.6778 誤判成本 0.8934 極高被低估率 0.3222 Top10%_極高Recall 0.4384
+  HGB-Poisson 照比例切                   macro_f1 0.5389 recall_3 0.6802 誤判成本 0.8915 極高被低估率 0.3198 Top10%_極高Recall 0.4403 poisson_deviance 1.2400
+  XGBoost Poisson 照比例切               macro_f1 0.5384 recall_3 0.6791 誤判成本 0.8921 極高被低估率 0.3209 Top10%_極高Recall 0.4385 poisson_deviance 1.2142
+  序位 HGB 照比例切                        macro_f1 0.5388 recall_3 0.6800 誤判成本 0.8902 極高被低估率 0.3200 Top10%_極高Recall 0.4363
+
+== 差異（＋暴露代理 − 原本）
+  CV 兩折平均  RF argmax                F1 0.5251→0.5306 (+0.0055) 極高R -0.009 成本 -0.003 Top10極高 +0.002
+  CV 兩折平均  RF 照比例切                  F1 0.5340→0.5371 (+0.0032) 極高R +0.004 成本 -0.008 Top10極高 +0.002
+  CV 兩折平均  HGB-Poisson 照比例切         F1 0.5359→0.5389 (+0.0030) 極高R +0.007 成本 -0.008 Top10極高 -0.000
+  CV 兩折平均  XGBoost Poisson 照比例切     F1 0.5356→0.5384 (+0.0028) 極高R +0.004 成本 -0.007 Top10極高 +0.002
+  CV 兩折平均  序位 HGB 照比例切              F1 0.5364→0.5388 (+0.0024) 極高R +0.005 成本 -0.006 Top10極高 -0.005
+  113 年    RF argmax                F1 0.5303→0.5290 (-0.0013) 極高R -0.003 成本 +0.002 Top10極高 +0.002
+  113 年    RF 照比例切                  F1 0.5341→0.5354 (+0.0013) 極高R +0.001 成本 -0.001 Top10極高 +0.002
+  113 年    HGB-Poisson 照比例切         F1 0.5353→0.5352 (-0.0001) 極高R -0.000 成本 +0.001 Top10極高 -0.001
+  113 年    XGBoost Poisson 照比例切     F1 0.5345→0.5351 (+0.0006) 極高R +0.000 成本 +0.000 Top10極高 +0.000
+  113 年    序位 HGB 照比例切              F1 0.5358→0.5344 (-0.0014) 極高R -0.004 成本 +0.001 Top10極高 +0.002
+結果已存到 /Users/weixiang/Desktop/畢專資料處理_train/ml/experiments/實驗25_修正資料重跑實驗15到23/實驗20_交通暴露代理特徵_全車種事故/結果/實驗20結果.json
+######## 實驗20 完成（102 秒）
+
+######## 實驗21 ########
+
+== 原本 44 特徵｜CV 折1（110→111）
+  RF argmax                          macro_f1 0.5226 recall_3 0.6811 誤判成本 0.9020 極高被低估率 0.3189 Top10%_極高Recall 0.4235
+  RF 照比例切                            macro_f1 0.5273 recall_3 0.6496 誤判成本 0.9421 極高被低估率 0.3504 Top10%_極高Recall 0.4235
+  HGB-Poisson 照比例切                   macro_f1 0.5309 recall_3 0.6520 誤判成本 0.9329 極高被低估率 0.3480 Top10%_極高Recall 0.4299 poisson_deviance 1.6165
+  XGBoost Poisson 照比例切               macro_f1 0.5293 recall_3 0.6519 誤判成本 0.9355 極高被低估率 0.3481 Top10%_極高Recall 0.4242 poisson_deviance 1.4140
+  序位 HGB 照比例切                        macro_f1 0.5319 recall_3 0.6545 誤判成本 0.9294 極高被低估率 0.3455 Top10%_極高Recall 0.4325
+
+== 原本 44 特徵｜CV 折2（110+111→112）
+  RF argmax                          macro_f1 0.5276 recall_3 0.7490 誤判成本 0.7992 極高被低估率 0.2510 Top10%_極高Recall 0.4488
+  RF 照比例切                            macro_f1 0.5406 recall_3 0.6973 誤判成本 0.8611 極高被低估率 0.3027 Top10%_極高Recall 0.4488
+  HGB-Poisson 照比例切                   macro_f1 0.5410 recall_3 0.6948 誤判成本 0.8654 極高被低估率 0.3052 Top10%_極高Recall 0.4507 poisson_deviance 1.1981
+  XGBoost Poisson 照比例切               macro_f1 0.5418 recall_3 0.6983 誤判成本 0.8625 極高被低估率 0.3017 Top10%_極高Recall 0.4482 poisson_deviance 1.1830
+  序位 HGB 照比例切                        macro_f1 0.5410 recall_3 0.6959 誤判成本 0.8637 極高被低估率 0.3041 Top10%_極高Recall 0.4502
+
+== 原本 44 特徵｜113 年
+  RF argmax                          macro_f1 0.5303 recall_3 0.7057 誤判成本 0.8164 極高被低估率 0.2943 Top10%_極高Recall 0.4617
+  RF 照比例切                            macro_f1 0.5341 recall_3 0.7001 誤判成本 0.8390 極高被低估率 0.2999 Top10%_極高Recall 0.4617
+  HGB-Poisson 照比例切                   macro_f1 0.5353 recall_3 0.7016 誤判成本 0.8371 極高被低估率 0.2984 Top10%_極高Recall 0.4672 poisson_deviance 1.2064
+  XGBoost Poisson 照比例切               macro_f1 0.5345 recall_3 0.7012 誤判成本 0.8381 極高被低估率 0.2988 Top10%_極高Recall 0.4659 poisson_deviance 1.2008
+  序位 HGB 照比例切                        macro_f1 0.5358 recall_3 0.7030 誤判成本 0.8380 極高被低估率 0.2970 Top10%_極高Recall 0.4671
+
+== 原本 44 特徵｜CV 兩折平均
+  RF argmax                          macro_f1 0.5251 recall_3 0.7151 誤判成本 0.8506 極高被低估率 0.2849 Top10%_極高Recall 0.4361
+  RF 照比例切                            macro_f1 0.5340 recall_3 0.6734 誤判成本 0.9016 極高被低估率 0.3266 Top10%_極高Recall 0.4361
+  HGB-Poisson 照比例切                   macro_f1 0.5359 recall_3 0.6734 誤判成本 0.8992 極高被低估率 0.3266 Top10%_極高Recall 0.4403 poisson_deviance 1.4073
+  XGBoost Poisson 照比例切               macro_f1 0.5356 recall_3 0.6751 誤判成本 0.8990 極高被低估率 0.3249 Top10%_極高Recall 0.4362 poisson_deviance 1.2985
+  序位 HGB 照比例切                        macro_f1 0.5364 recall_3 0.6752 誤判成本 0.8965 極高被低估率 0.3248 Top10%_極高Recall 0.4414
+
+== ＋VD 快照（50）｜CV 折1（110→111）
+  RF argmax                          macro_f1 0.5199 recall_3 0.6928 誤判成本 0.9061 極高被低估率 0.3072 Top10%_極高Recall 0.4235
+  RF 照比例切                            macro_f1 0.5283 recall_3 0.6522 誤判成本 0.9403 極高被低估率 0.3478 Top10%_極高Recall 0.4235
+  HGB-Poisson 照比例切                   macro_f1 0.5309 recall_3 0.6524 誤判成本 0.9339 極高被低估率 0.3476 Top10%_極高Recall 0.4279 poisson_deviance 1.6096
+  XGBoost Poisson 照比例切               macro_f1 0.5297 recall_3 0.6560 誤判成本 0.9324 極高被低估率 0.3440 Top10%_極高Recall 0.4268 poisson_deviance 1.4092
+  序位 HGB 照比例切                        macro_f1 0.5316 recall_3 0.6563 誤判成本 0.9270 極高被低估率 0.3437 Top10%_極高Recall 0.4324
+
+== ＋VD 快照（50）｜CV 折2（110+111→112）
+  RF argmax                          macro_f1 0.5284 recall_3 0.7517 誤判成本 0.8029 極高被低估率 0.2483 Top10%_極高Recall 0.4489
+  RF 照比例切                            macro_f1 0.5407 recall_3 0.6955 誤判成本 0.8599 極高被低估率 0.3045 Top10%_極高Recall 0.4489
+  HGB-Poisson 照比例切                   macro_f1 0.5397 recall_3 0.6953 誤判成本 0.8659 極高被低估率 0.3047 Top10%_極高Recall 0.4484 poisson_deviance 1.1991
+  XGBoost Poisson 照比例切               macro_f1 0.5418 recall_3 0.6976 誤判成本 0.8616 極高被低估率 0.3024 Top10%_極高Recall 0.4491 poisson_deviance 1.1810
+  序位 HGB 照比例切                        macro_f1 0.5417 recall_3 0.6992 誤判成本 0.8622 極高被低估率 0.3008 Top10%_極高Recall 0.4496
+
+== ＋VD 快照（50）｜113 年
+  RF argmax                          macro_f1 0.5294 recall_3 0.7082 誤判成本 0.8155 極高被低估率 0.2918 Top10%_極高Recall 0.4621
+  RF 照比例切                            macro_f1 0.5340 recall_3 0.7009 誤判成本 0.8399 極高被低估率 0.2991 Top10%_極高Recall 0.4621
+  HGB-Poisson 照比例切                   macro_f1 0.5350 recall_3 0.7020 誤判成本 0.8381 極高被低估率 0.2980 Top10%_極高Recall 0.4692 poisson_deviance 1.2063
+  XGBoost Poisson 照比例切               macro_f1 0.5348 recall_3 0.7024 誤判成本 0.8376 極高被低估率 0.2976 Top10%_極高Recall 0.4663 poisson_deviance 1.2009
+  序位 HGB 照比例切                        macro_f1 0.5360 recall_3 0.7018 誤判成本 0.8366 極高被低估率 0.2982 Top10%_極高Recall 0.4667
+
+== ＋VD 快照（50）｜CV 兩折平均
+  RF argmax                          macro_f1 0.5242 recall_3 0.7222 誤判成本 0.8545 極高被低估率 0.2778 Top10%_極高Recall 0.4362
+  RF 照比例切                            macro_f1 0.5345 recall_3 0.6739 誤判成本 0.9001 極高被低估率 0.3261 Top10%_極高Recall 0.4362
+  HGB-Poisson 照比例切                   macro_f1 0.5353 recall_3 0.6739 誤判成本 0.8999 極高被低估率 0.3261 Top10%_極高Recall 0.4382 poisson_deviance 1.4044
+  XGBoost Poisson 照比例切               macro_f1 0.5358 recall_3 0.6768 誤判成本 0.8970 極高被低估率 0.3232 Top10%_極高Recall 0.4379 poisson_deviance 1.2951
+  序位 HGB 照比例切                        macro_f1 0.5366 recall_3 0.6777 誤判成本 0.8946 極高被低估率 0.3223 Top10%_極高Recall 0.4410
+
+== 差異（＋VD 快照 − 原本）
+  CV 兩折平均  RF argmax                F1 0.5251→0.5242 (-0.0009) 極高R +0.007 成本 +0.004 Top10極高 +0.000
+  CV 兩折平均  RF 照比例切                  F1 0.5340→0.5345 (+0.0005) 極高R +0.000 成本 -0.001 Top10極高 +0.000
+  CV 兩折平均  HGB-Poisson 照比例切         F1 0.5359→0.5353 (-0.0006) 極高R +0.000 成本 +0.001 Top10極高 -0.002
+  CV 兩折平均  XGBoost Poisson 照比例切     F1 0.5356→0.5358 (+0.0002) 極高R +0.002 成本 -0.002 Top10極高 +0.002
+  CV 兩折平均  序位 HGB 照比例切              F1 0.5364→0.5366 (+0.0002) 極高R +0.003 成本 -0.002 Top10極高 -0.000
+  113 年    RF argmax                F1 0.5303→0.5294 (-0.0009) 極高R +0.002 成本 -0.001 Top10極高 +0.000
+  113 年    RF 照比例切                  F1 0.5341→0.5340 (-0.0001) 極高R +0.001 成本 +0.001 Top10極高 +0.000
+  113 年    HGB-Poisson 照比例切         F1 0.5353→0.5350 (-0.0003) 極高R +0.000 成本 +0.001 Top10極高 +0.002
+  113 年    XGBoost Poisson 照比例切     F1 0.5345→0.5348 (+0.0003) 極高R +0.001 成本 -0.000 Top10極高 +0.000
+  113 年    序位 HGB 照比例切              F1 0.5358→0.5360 (+0.0002) 極高R -0.001 成本 -0.001 Top10極高 -0.000
+結果已存到 /Users/weixiang/Desktop/畢專資料處理_train/ml/experiments/實驗25_修正資料重跑實驗15到23/實驗21_VD車流量快照特徵/結果/實驗21結果.json
+######## 實驗21 完成（103 秒）
+
+######## 實驗22 ########
+
+== 原本 44｜CV 兩折平均
+  RF 照比例切                            macro_f1 0.5340 recall_3 0.6734 誤判成本 0.9016 極高被低估率 0.3266 Top10%_極高Recall 0.4361
+  HGB-Poisson 照比例切                   macro_f1 0.5359 recall_3 0.6734 誤判成本 0.8992 極高被低估率 0.3266 Top10%_極高Recall 0.4403 poisson_deviance 1.4073
+  XGBoost Poisson 照比例切               macro_f1 0.5356 recall_3 0.6751 誤判成本 0.8990 極高被低估率 0.3249 Top10%_極高Recall 0.4362 poisson_deviance 1.2985
+
+== ＋A 近期性｜CV 兩折平均
+  RF 照比例切                            macro_f1 0.5345 recall_3 0.6739 誤判成本 0.9003 極高被低估率 0.3261 Top10%_極高Recall 0.4359
+  HGB-Poisson 照比例切                   macro_f1 0.5358 recall_3 0.6741 誤判成本 0.8994 極高被低估率 0.3259 Top10%_極高Recall 0.4397 poisson_deviance 1.3867
+  XGBoost Poisson 照比例切               macro_f1 0.5348 recall_3 0.6749 誤判成本 0.9016 極高被低估率 0.3251 Top10%_極高Recall 0.4364 poisson_deviance 1.2801
+
+== ＋B 位置與型態｜CV 兩折平均
+  RF 照比例切                            macro_f1 0.5353 recall_3 0.6751 誤判成本 0.8982 極高被低估率 0.3249 Top10%_極高Recall 0.4356
+  HGB-Poisson 照比例切                   macro_f1 0.5365 recall_3 0.6763 誤判成本 0.8972 極高被低估率 0.3237 Top10%_極高Recall 0.4410 poisson_deviance 1.3949
+  XGBoost Poisson 照比例切               macro_f1 0.5361 recall_3 0.6787 誤判成本 0.8956 極高被低估率 0.3213 Top10%_極高Recall 0.4382 poisson_deviance 1.3008
+
+== ＋C 空間密度｜CV 兩折平均
+  RF 照比例切                            macro_f1 0.5356 recall_3 0.6762 誤判成本 0.8970 極高被低估率 0.3238 Top10%_極高Recall 0.4384
+  HGB-Poisson 照比例切                   macro_f1 0.5369 recall_3 0.6772 誤判成本 0.8928 極高被低估率 0.3228 Top10%_極高Recall 0.4409 poisson_deviance 1.3739
+  XGBoost Poisson 照比例切               macro_f1 0.5374 recall_3 0.6788 誤判成本 0.8939 極高被低估率 0.3212 Top10%_極高Recall 0.4407 poisson_deviance 1.2675
+
+== ＋全部（A+B+C）｜CV 兩折平均
+  RF 照比例切                            macro_f1 0.5359 recall_3 0.6766 誤判成本 0.8961 極高被低估率 0.3234 Top10%_極高Recall 0.4375
+  HGB-Poisson 照比例切                   macro_f1 0.5375 recall_3 0.6790 誤判成本 0.8916 極高被低估率 0.3210 Top10%_極高Recall 0.4401 poisson_deviance 1.3519
+  XGBoost Poisson 照比例切               macro_f1 0.5377 recall_3 0.6796 誤判成本 0.8916 極高被低估率 0.3204 Top10%_極高Recall 0.4403 poisson_deviance 1.2702
+
+== 差異（相對原本 44）
+  ＋A 近期性         CV 兩折平均  RF 照比例切                  F1 0.5340→0.5345 (+0.0006) 極高R +0.001 成本 -0.001
+  ＋A 近期性         CV 兩折平均  HGB-Poisson 照比例切         F1 0.5359→0.5358 (-0.0001) 極高R +0.001 成本 +0.000 dev -0.021
+  ＋A 近期性         CV 兩折平均  XGBoost Poisson 照比例切     F1 0.5356→0.5348 (-0.0008) 極高R -0.000 成本 +0.003 dev -0.018
+  ＋A 近期性         113 年    RF 照比例切                  F1 0.5341→0.5344 (+0.0003) 極高R +0.001 成本 +0.000
+  ＋A 近期性         113 年    HGB-Poisson 照比例切         F1 0.5353→0.5353 (-0.0000) 極高R +0.001 成本 +0.000 dev +0.000
+  ＋A 近期性         113 年    XGBoost Poisson 照比例切     F1 0.5345→0.5354 (+0.0009) 極高R +0.000 成本 -0.001 dev -0.002
+  ＋B 位置與型態       CV 兩折平均  RF 照比例切                  F1 0.5340→0.5353 (+0.0013) 極高R +0.002 成本 -0.003
+  ＋B 位置與型態       CV 兩折平均  HGB-Poisson 照比例切         F1 0.5359→0.5365 (+0.0005) 極高R +0.003 成本 -0.002 dev -0.012
+  ＋B 位置與型態       CV 兩折平均  XGBoost Poisson 照比例切     F1 0.5356→0.5361 (+0.0005) 極高R +0.004 成本 -0.003 dev +0.002
+  ＋B 位置與型態       113 年    RF 照比例切                  F1 0.5341→0.5345 (+0.0004) 極高R +0.002 成本 -0.000
+  ＋B 位置與型態       113 年    HGB-Poisson 照比例切         F1 0.5353→0.5344 (-0.0009) 極高R +0.001 成本 +0.002 dev +0.001
+  ＋B 位置與型態       113 年    XGBoost Poisson 照比例切     F1 0.5345→0.5349 (+0.0005) 極高R +0.000 成本 +0.000 dev +0.000
+  ＋C 空間密度        CV 兩折平均  RF 照比例切                  F1 0.5340→0.5356 (+0.0016) 極高R +0.003 成本 -0.005
+  ＋C 空間密度        CV 兩折平均  HGB-Poisson 照比例切         F1 0.5359→0.5369 (+0.0009) 極高R +0.004 成本 -0.006 dev -0.033
+  ＋C 空間密度        CV 兩折平均  XGBoost Poisson 照比例切     F1 0.5356→0.5374 (+0.0018) 極高R +0.004 成本 -0.005 dev -0.031
+  ＋C 空間密度        113 年    RF 照比例切                  F1 0.5341→0.5349 (+0.0008) 極高R +0.003 成本 -0.002
+  ＋C 空間密度        113 年    HGB-Poisson 照比例切         F1 0.5353→0.5364 (+0.0011) 極高R +0.004 成本 -0.002 dev -0.008
+  ＋C 空間密度        113 年    XGBoost Poisson 照比例切     F1 0.5345→0.5365 (+0.0021) 極高R +0.005 成本 -0.005 dev -0.010
+  ＋全部（A+B+C）     CV 兩折平均  RF 照比例切                  F1 0.5340→0.5359 (+0.0019) 極高R +0.003 成本 -0.006
+  ＋全部（A+B+C）     CV 兩折平均  HGB-Poisson 照比例切         F1 0.5359→0.5375 (+0.0016) 極高R +0.006 成本 -0.008 dev -0.055
+  ＋全部（A+B+C）     CV 兩折平均  XGBoost Poisson 照比例切     F1 0.5356→0.5377 (+0.0021) 極高R +0.004 成本 -0.007 dev -0.028
+  ＋全部（A+B+C）     113 年    RF 照比例切                  F1 0.5341→0.5352 (+0.0011) 極高R +0.003 成本 -0.001
+  ＋全部（A+B+C）     113 年    HGB-Poisson 照比例切         F1 0.5353→0.5359 (+0.0006) 極高R +0.001 成本 -0.002 dev -0.009
+  ＋全部（A+B+C）     113 年    XGBoost Poisson 照比例切     F1 0.5345→0.5370 (+0.0025) 極高R +0.002 成本 -0.004 dev -0.010
+結果已存到 /Users/weixiang/Desktop/畢專資料處理_train/ml/experiments/實驗25_修正資料重跑實驗15到23/實驗22_事故紀錄細節特徵/結果/實驗22結果.json
+######## 實驗22 完成（161 秒）
+
+######## 實驗23 ########
+
+== 原本 44｜CV 兩折平均
+  RF 照比例切                            macro_f1 0.5340 recall_3 0.6734 誤判成本 0.9016 極高被低估率 0.3266 Top10%_極高Recall 0.4361
+  HGB-Poisson 照比例切                   macro_f1 0.5359 recall_3 0.6734 誤判成本 0.8992 極高被低估率 0.3266 Top10%_極高Recall 0.4403 poisson_deviance 1.4073
+  XGBoost Poisson 照比例切               macro_f1 0.5356 recall_3 0.6751 誤判成本 0.8990 極高被低估率 0.3249 Top10%_極高Recall 0.4362 poisson_deviance 1.2985
+
+== ＋XP｜CV 兩折平均
+  RF 照比例切                            macro_f1 0.5371 recall_3 0.6778 誤判成本 0.8934 極高被低估率 0.3222 Top10%_極高Recall 0.4384
+  HGB-Poisson 照比例切                   macro_f1 0.5389 recall_3 0.6802 誤判成本 0.8915 極高被低估率 0.3198 Top10%_極高Recall 0.4403 poisson_deviance 1.2400
+  XGBoost Poisson 照比例切               macro_f1 0.5384 recall_3 0.6791 誤判成本 0.8921 極高被低估率 0.3209 Top10%_極高Recall 0.4385 poisson_deviance 1.2142
+
+== ＋ABC｜CV 兩折平均
+  RF 照比例切                            macro_f1 0.5359 recall_3 0.6766 誤判成本 0.8961 極高被低估率 0.3234 Top10%_極高Recall 0.4375
+  HGB-Poisson 照比例切                   macro_f1 0.5375 recall_3 0.6790 誤判成本 0.8916 極高被低估率 0.3210 Top10%_極高Recall 0.4401 poisson_deviance 1.3519
+  XGBoost Poisson 照比例切               macro_f1 0.5377 recall_3 0.6796 誤判成本 0.8916 極高被低估率 0.3204 Top10%_極高Recall 0.4403 poisson_deviance 1.2702
+
+== ＋XP＋C｜CV 兩折平均
+  RF 照比例切                            macro_f1 0.5395 recall_3 0.6823 誤判成本 0.8890 極高被低估率 0.3177 Top10%_極高Recall 0.4400
+  HGB-Poisson 照比例切                   macro_f1 0.5399 recall_3 0.6820 誤判成本 0.8893 極高被低估率 0.3180 Top10%_極高Recall 0.4409 poisson_deviance 1.2313
+  XGBoost Poisson 照比例切               macro_f1 0.5406 recall_3 0.6812 誤判成本 0.8859 極高被低估率 0.3188 Top10%_極高Recall 0.4418 poisson_deviance 1.2003
+
+== ＋XP＋ABC｜CV 兩折平均
+  RF 照比例切                            macro_f1 0.5395 recall_3 0.6828 誤判成本 0.8886 極高被低估率 0.3172 Top10%_極高Recall 0.4395
+  HGB-Poisson 照比例切                   macro_f1 0.5391 recall_3 0.6817 誤判成本 0.8912 極高被低估率 0.3183 Top10%_極高Recall 0.4404 poisson_deviance 1.2241
+  XGBoost Poisson 照比例切               macro_f1 0.5414 recall_3 0.6827 誤判成本 0.8848 極高被低估率 0.3173 Top10%_極高Recall 0.4415 poisson_deviance 1.1989
+
+== 差異（相對原本 44）
+  ＋XP            CV 兩折平均  RF 照比例切                  F1 0.5340→0.5371 (+0.0032) 極高R +0.004 成本 -0.008
+  ＋XP            CV 兩折平均  HGB-Poisson 照比例切         F1 0.5359→0.5389 (+0.0030) 極高R +0.007 成本 -0.008 dev -0.167
+  ＋XP            CV 兩折平均  XGBoost Poisson 照比例切     F1 0.5356→0.5384 (+0.0028) 極高R +0.004 成本 -0.007 dev -0.084
+  ＋XP            113 年    RF 照比例切                  F1 0.5341→0.5354 (+0.0013) 極高R +0.001 成本 -0.001
+  ＋XP            113 年    HGB-Poisson 照比例切         F1 0.5353→0.5352 (-0.0001) 極高R -0.000 成本 +0.001 dev -0.006
+  ＋XP            113 年    XGBoost Poisson 照比例切     F1 0.5345→0.5351 (+0.0006) 極高R +0.000 成本 +0.000 dev -0.007
+  ＋ABC           CV 兩折平均  RF 照比例切                  F1 0.5340→0.5359 (+0.0019) 極高R +0.003 成本 -0.006
+  ＋ABC           CV 兩折平均  HGB-Poisson 照比例切         F1 0.5359→0.5375 (+0.0016) 極高R +0.006 成本 -0.008 dev -0.055
+  ＋ABC           CV 兩折平均  XGBoost Poisson 照比例切     F1 0.5356→0.5377 (+0.0021) 極高R +0.004 成本 -0.007 dev -0.028
+  ＋ABC           113 年    RF 照比例切                  F1 0.5341→0.5352 (+0.0011) 極高R +0.003 成本 -0.001
+  ＋ABC           113 年    HGB-Poisson 照比例切         F1 0.5353→0.5359 (+0.0006) 極高R +0.001 成本 -0.002 dev -0.009
+  ＋ABC           113 年    XGBoost Poisson 照比例切     F1 0.5345→0.5370 (+0.0025) 極高R +0.002 成本 -0.004 dev -0.010
+  ＋XP＋C          CV 兩折平均  RF 照比例切                  F1 0.5340→0.5395 (+0.0056) 極高R +0.009 成本 -0.013
+  ＋XP＋C          CV 兩折平均  HGB-Poisson 照比例切         F1 0.5359→0.5399 (+0.0040) 極高R +0.009 成本 -0.010 dev -0.176
+  ＋XP＋C          CV 兩折平均  XGBoost Poisson 照比例切     F1 0.5356→0.5406 (+0.0050) 極高R +0.006 成本 -0.013 dev -0.098
+  ＋XP＋C          113 年    RF 照比例切                  F1 0.5341→0.5350 (+0.0009) 極高R +0.005 成本 -0.003
+  ＋XP＋C          113 年    HGB-Poisson 照比例切         F1 0.5353→0.5347 (-0.0006) 極高R +0.000 成本 -0.001 dev -0.016
+  ＋XP＋C          113 年    XGBoost Poisson 照比例切     F1 0.5345→0.5348 (+0.0004) 極高R +0.002 成本 -0.002 dev -0.018
+  ＋XP＋ABC        CV 兩折平均  RF 照比例切                  F1 0.5340→0.5395 (+0.0056) 極高R +0.009 成本 -0.013
+  ＋XP＋ABC        CV 兩折平均  HGB-Poisson 照比例切         F1 0.5359→0.5391 (+0.0031) 極高R +0.008 成本 -0.008 dev -0.183
+  ＋XP＋ABC        CV 兩折平均  XGBoost Poisson 照比例切     F1 0.5356→0.5414 (+0.0058) 極高R +0.008 成本 -0.014 dev -0.100
+  ＋XP＋ABC        113 年    RF 照比例切                  F1 0.5341→0.5360 (+0.0019) 極高R +0.005 成本 -0.005
+  ＋XP＋ABC        113 年    HGB-Poisson 照比例切         F1 0.5353→0.5341 (-0.0012) 極高R -0.002 成本 +0.000 dev -0.015
+  ＋XP＋ABC        113 年    XGBoost Poisson 照比例切     F1 0.5345→0.5356 (+0.0011) 極高R +0.001 成本 -0.003 dev -0.018
+結果已存到 /Users/weixiang/Desktop/畢專資料處理_train/ml/experiments/實驗25_修正資料重跑實驗15到23/實驗23_合併新特徵_全車種事故加事故細節/結果/實驗23結果.json
+######## 實驗23 完成（162 秒）
+檢查通過：實驗23 重跑的數字與實驗24 修正分組完全一致

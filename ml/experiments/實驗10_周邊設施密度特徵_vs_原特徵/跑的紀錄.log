@@ -1,0 +1,105 @@
+######## random_forest 01:24:25
+=== Random Forest | 不平衡處理：balanced
+    參數（沿用實驗3，未重調）：{'max_depth': 12, 'max_features': 'sqrt', 'min_samples_leaf': 3, 'min_samples_split': 5, 'n_estimators': 700}
+
+[原特徵] 特徵 29 個 | 單年標籤 CV Macro F1 0.5018 ±0.0004
+   單年標籤: holdout Macro F1 0.5171 ±0.0002 | 中 0.1889 高 0.4941 極高 0.6451
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5620 ±0.0014 | 中 0.4042 高 0.4906 極高 0.7284
+
+[+周邊設施] 特徵 38 個 | 單年標籤 CV Macro F1 0.5063 ±0.0005
+   單年標籤: holdout Macro F1 0.5167 ±0.0005 | 中 0.1897 高 0.4818 極高 0.6463
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5640 ±0.0015 | 中 0.3856 高 0.4805 極高 0.7283
+
+[+路網位置] 特徵 35 個 | 單年標籤 CV Macro F1 0.5041 ±0.0010
+   單年標籤: holdout Macro F1 0.5212 ±0.0011 | 中 0.2017 高 0.4894 極高 0.6490
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5655 ±0.0005 | 中 0.3974 高 0.4855 極高 0.7329
+
+[+路網位置+周邊設施] 特徵 44 個 | 單年標籤 CV Macro F1 0.5073 ±0.0009
+   單年標籤: holdout Macro F1 0.5240 ±0.0001 | 中 0.2226 高 0.4726 極高 0.6480
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5663 ±0.0005 | 中 0.3943 高 0.4917 極高 0.7220
+
+--- 相對『原特徵』的變化（Macro F1）---
+  +周邊設施    CV +0.0045 | 單年holdout -0.0004 | 兩年holdout +0.0019
+  +路網位置    CV +0.0023 | 單年holdout +0.0041 | 兩年holdout +0.0035
+  +路網位置+周邊設施 CV +0.0055 | 單年holdout +0.0069 | 兩年holdout +0.0043
+
+結果已存到 ml/experiments/實驗10_周邊設施密度特徵_vs_原特徵/結果/random_forest.json
+######## extra_trees 01:25:29
+=== Extra Trees | 不平衡處理：balanced
+    參數（沿用實驗3，未重調）：{'max_depth': 12, 'max_features': 'sqrt', 'min_samples_leaf': 5, 'n_estimators': 1000}
+
+[原特徵] 特徵 29 個 | 單年標籤 CV Macro F1 0.4964 ±0.0006
+   單年標籤: holdout Macro F1 0.5171 ±0.0004 | 中 0.1741 高 0.5201 極高 0.6645
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5526 ±0.0002 | 中 0.3208 高 0.5076 極高 0.7414
+
+[+周邊設施] 特徵 38 個 | 單年標籤 CV Macro F1 0.4986 ±0.0005
+   單年標籤: holdout Macro F1 0.5170 ±0.0007 | 中 0.1765 高 0.5122 極高 0.6672
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5491 ±0.0003 | 中 0.3266 高 0.4961 極高 0.7419
+
+[+路網位置] 特徵 35 個 | 單年標籤 CV Macro F1 0.4986 ±0.0006
+   單年標籤: holdout Macro F1 0.5193 ±0.0010 | 中 0.1907 高 0.5122 極高 0.6655
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5543 ±0.0005 | 中 0.3297 高 0.5047 極高 0.7512
+
+[+路網位置+周邊設施] 特徵 44 個 | 單年標籤 CV Macro F1 0.5002 ±0.0004
+   單年標籤: holdout Macro F1 0.5188 ±0.0001 | 中 0.1945 高 0.5009 極高 0.6700
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5528 ±0.0007 | 中 0.3393 高 0.4946 極高 0.7459
+
+--- 相對『原特徵』的變化（Macro F1）---
+  +周邊設施    CV +0.0022 | 單年holdout -0.0001 | 兩年holdout -0.0036
+  +路網位置    CV +0.0022 | 單年holdout +0.0022 | 兩年holdout +0.0017
+  +路網位置+周邊設施 CV +0.0038 | 單年holdout +0.0016 | 兩年holdout +0.0001
+
+結果已存到 ml/experiments/實驗10_周邊設施密度特徵_vs_原特徵/結果/extra_trees.json
+######## xgboost_model 01:26:19
+=== XGBoost | 不平衡處理：random_over
+    參數（沿用實驗3，未重調）：{'colsample_bytree': 1.0, 'gamma': 0.3, 'learning_rate': 0.05, 'max_depth': 5, 'min_child_weight': 8, 'n_estimators': 200, 'reg_alpha': 1.0, 'reg_lambda': 1.0, 'subsample': 1.0}
+
+[原特徵] 特徵 29 個 | 單年標籤 CV Macro F1 0.4739 ±0.0018
+   單年標籤: holdout Macro F1 0.5120 ±0.0009 | 中 0.1663 高 0.5335 極高 0.6338
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5117 ±0.0028 | 中 0.3248 高 0.3081 極高 0.8880
+
+[+周邊設施] 特徵 38 個 | 單年標籤 CV Macro F1 0.4835 ±0.0012
+   單年標籤: holdout Macro F1 0.5150 ±0.0018 | 中 0.1695 高 0.5366 極高 0.6371
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5220 ±0.0024 | 中 0.3217 高 0.3321 極高 0.8700
+
+[+路網位置] 特徵 35 個 | 單年標籤 CV Macro F1 0.4774 ±0.0009
+   單年標籤: holdout Macro F1 0.5137 ±0.0011 | 中 0.1698 高 0.5330 極高 0.6323
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5222 ±0.0006 | 中 0.3264 高 0.3323 極高 0.8724
+
+[+路網位置+周邊設施] 特徵 44 個 | 單年標籤 CV Macro F1 0.4838 ±0.0017
+   單年標籤: holdout Macro F1 0.5183 ±0.0027 | 中 0.1795 高 0.5385 極高 0.6367
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5256 ±0.0033 | 中 0.3216 高 0.3442 極高 0.8629
+
+--- 相對『原特徵』的變化（Macro F1）---
+  +周邊設施    CV +0.0096 | 單年holdout +0.0030 | 兩年holdout +0.0103
+  +路網位置    CV +0.0035 | 單年holdout +0.0017 | 兩年holdout +0.0106
+  +路網位置+周邊設施 CV +0.0100 | 單年holdout +0.0063 | 兩年holdout +0.0140
+
+結果已存到 ml/experiments/實驗10_周邊設施密度特徵_vs_原特徵/結果/xgboost_model.json
+######## logistic_regression 01:27:24
+=== Logistic Regression | 不平衡處理：random_over
+    參數（沿用實驗3，未重調）：{'C': 0.1}
+
+[原特徵] 特徵 29 個 | 單年標籤 CV Macro F1 0.4386 ±0.0002
+   單年標籤: holdout Macro F1 0.5215 ±0.0004 | 中 0.2734 高 0.4354 極高 0.6200
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5443 ±0.0014 | 中 0.2942 高 0.5380 極高 0.7369
+
+[+周邊設施] 特徵 38 個 | 單年標籤 CV Macro F1 0.4433 ±0.0010
+   單年標籤: holdout Macro F1 0.5224 ±0.0006 | 中 0.2759 高 0.4351 極高 0.6216
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5485 ±0.0028 | 中 0.2987 高 0.5483 極高 0.7183
+
+[+路網位置] 特徵 35 個 | 單年標籤 CV Macro F1 0.4424 ±0.0002
+   單年標籤: holdout Macro F1 0.5224 ±0.0010 | 中 0.2881 高 0.4290 極高 0.6185
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5514 ±0.0013 | 中 0.3114 高 0.5398 極高 0.7333
+
+[+路網位置+周邊設施] 特徵 44 個 | 單年標籤 CV Macro F1 0.4453 ±0.0009
+   單年標籤: holdout Macro F1 0.5233 ±0.0010 | 中 0.2897 高 0.4307 極高 0.6177
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5513 ±0.0009 | 中 0.3130 高 0.5480 極高 0.7175
+
+--- 相對『原特徵』的變化（Macro F1）---
+  +周邊設施    CV +0.0047 | 單年holdout +0.0010 | 兩年holdout +0.0042
+  +路網位置    CV +0.0038 | 單年holdout +0.0010 | 兩年holdout +0.0070
+  +路網位置+周邊設施 CV +0.0068 | 單年holdout +0.0018 | 兩年holdout +0.0069
+
+結果已存到 ml/experiments/實驗10_周邊設施密度特徵_vs_原特徵/結果/logistic_regression.json
+ALL DONE 01:27:56

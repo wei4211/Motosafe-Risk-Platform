@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"></head><body>
+<svg width="1200" height="322" viewBox="0 0 1200 322" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666"/></marker>
+  <style>
+    .mt{font-size:20px;font-weight:600;fill:#1f1f1f;text-anchor:middle}
+    .ms{font-size:16px;fill:#555;text-anchor:middle}
+    .lab{font-size:16px;fill:#333}
+    .ar{stroke:#666;stroke-width:1.7;fill:none}
+  </style>
+</defs>
+<!-- 第一排（左→右） -->
+<rect class="box" x="25" y="18" width="250" height="80" rx="10"/>
+<text class="mt" x="150" y="52">路口危險指數預測</text>
+<text class="ms" x="150" y="79">Random Forest 輸出風險等級</text>
+<line class="ar" x1="275" y1="58" x2="323" y2="58" marker-end="url(#a)"/>
+
+<rect class="box" x="325" y="18" width="250" height="80" rx="10"/>
+<text class="mt" x="450" y="52">SHAP 特徵貢獻度計算</text>
+<text class="ms" x="450" y="79">找出影響風險等級的主要特徵</text>
+<line class="ar" x1="575" y1="58" x2="623" y2="58" marker-end="url(#a)"/>
+
+<rect class="box" x="625" y="18" width="250" height="80" rx="10"/>
+<text class="mt" x="750" y="52">是否為高風險路口？</text>
+<text class="ms" x="750" y="79">風險等級為「高」或「極高」</text>
+<line class="ar" x1="875" y1="58" x2="923" y2="58" marker-end="url(#a)"/>
+<text class="lab" x="889" y="47">是</text>
+
+<rect class="box" x="925" y="18" width="250" height="80" rx="10"/>
+<text class="mt" x="1050" y="52">組裝 GPT 提示詞</text>
+<text class="ms" x="1050" y="79">放入 SHAP 主要特徵與路口資訊</text>
+
+<!-- 否 -->
+<line class="ar" x1="750" y1="98" x2="750" y2="124" marker-end="url(#a)"/>
+<text class="lab" x="760" y="117">否</text>
+<rect class="box" x="670" y="126" width="160" height="36" rx="9" style="fill:#fafaf7"/>
+<text class="ms" x="750" y="150" style="fill:#333">不生成說明文字</text>
+
+<line class="ar" x1="1050" y1="98" x2="1050" y2="186" marker-end="url(#a)"/>
+
+<!-- 第二排（右→左） -->
+<rect class="box" x="925" y="188" width="250" height="80" rx="10"/>
+<text class="mt" x="1050" y="222">呼叫 OpenAI GPT API</text>
+<text class="ms" x="1050" y="249">以口語化臺灣繁體中文產生說明</text>
+<line class="ar" x1="925" y1="228" x2="877" y2="228" marker-end="url(#a)"/>
+
+<rect class="box" x="625" y="188" width="250" height="80" rx="10"/>
+<text class="mt" x="750" y="235">API 呼叫成功？</text>
+<line class="ar" x1="625" y1="228" x2="577" y2="228" marker-end="url(#a)"/>
+<text class="lab" x="584" y="217">失敗</text>
+
+<rect class="box" x="325" y="188" width="250" height="80" rx="10"/>
+<text class="mt" x="450" y="222">Fallback 機制啟動</text>
+<text class="ms" x="450" y="249">以 SHAP 特徵值自動組成說明</text>
+<line class="ar" x1="325" y1="228" x2="277" y2="228" marker-end="url(#a)"/>
+
+<rect class="box" x="25" y="188" width="250" height="80" rx="10" style="stroke:#555;stroke-width:2"/>
+<text class="mt" x="150" y="216">輸出自然語言預警說明</text>
+<text class="ms" x="150" y="240">2–3 句，說明危險相關因素</text>
+<text class="ms" x="150" y="259">與建議行動</text>
+
+<!-- 成功 -->
+<path class="ar" d="M750,268 L750,300 L150,300 L150,272" marker-end="url(#a)"/>
+<text class="lab" x="762" y="292">成功（GPT 產生說明）</text>
+</svg></body></html>

@@ -1,0 +1,25 @@
+=== XGBoost | 不平衡處理：random_over
+    參數（沿用實驗3，未重調）：{'colsample_bytree': 1.0, 'gamma': 0.3, 'learning_rate': 0.05, 'max_depth': 5, 'min_child_weight': 8, 'n_estimators': 200, 'reg_alpha': 1.0, 'reg_lambda': 1.0, 'subsample': 1.0}
+
+[原特徵] 特徵 29 個 | 單年標籤 CV Macro F1 0.4739 ±0.0018
+   單年標籤: holdout Macro F1 0.5120 ±0.0009 | 中 0.1663 高 0.5335 極高 0.6338
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5117 ±0.0028 | 中 0.3248 高 0.3081 極高 0.8880
+
+[+經驗貝氏收縮] 特徵 32 個 | 單年標籤 CV Macro F1 0.4988 ±0.0036
+   單年標籤: holdout Macro F1 0.5087 ±0.0015 | 中 0.1514 高 0.5406 極高 0.6284
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5567 ±0.0004 | 中 0.4506 高 0.3893 極高 0.7297
+
+[+路網位置] 特徵 35 個 | 單年標籤 CV Macro F1 0.4774 ±0.0009
+   單年標籤: holdout Macro F1 0.5137 ±0.0011 | 中 0.1698 高 0.5330 極高 0.6323
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5222 ±0.0006 | 中 0.3264 高 0.3323 極高 0.8724
+
+[+路網位置+經驗貝氏] 特徵 38 個 | 單年標籤 CV Macro F1 0.5037 ±0.0022
+   單年標籤: holdout Macro F1 0.5106 ±0.0008 | 中 0.1486 高 0.5479 極高 0.6327
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5614 ±0.0016 | 中 0.4239 高 0.3976 極高 0.7329
+
+--- 相對『原特徵』的變化（Macro F1）---
+  +經驗貝氏收縮  CV +0.0249 | 單年holdout -0.0033 | 兩年holdout +0.0451
+  +路網位置    CV +0.0035 | 單年holdout +0.0017 | 兩年holdout +0.0106
+  +路網位置+經驗貝氏 CV +0.0298 | 單年holdout -0.0014 | 兩年holdout +0.0498
+
+結果已存到 ml/experiments/實驗7_經驗貝氏收縮特徵_vs_原特徵/結果/xgboost_model.json

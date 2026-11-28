@@ -51,7 +51,61 @@ CONTEXT_HISTORY_FEATURE_COLUMNS = [
     "hist_rain_acc_count",
 ]
 
-FEATURE_COLUMNS = BASE_FEATURE_COLUMNS + CONTEXT_HISTORY_FEATURE_COLUMNS
+# 實驗6 新增的兩組特徵（只有當特徵表含有這些欄位時才會被使用；既有特徵表沒有這些欄位，所以既有流程與結果不受影響）
+# 路網位置：由 ml/build_network_features.py 產生（路網形狀，無事故資訊，所有年份相同）
+NETWORK_FEATURE_COLUMNS = [
+    "net_degree",
+    "net_mean_neighbor_degree",
+    "net_n_within_2hops",
+    "net_n_within_3hops",
+    "net_pagerank",
+    "net_betweenness",
+]
+# 鄰居事故：由 ml/build_neighbor_accident_features.py 產生（相鄰路口在同一時間窗特徵年份內的事故情況）
+NEIGHBOR_ACCIDENT_FEATURE_COLUMNS = [
+    "nbr_mean_acc_count",
+    "nbr_max_acc_count",
+    "nbr_mean_acc_rate",
+    "nbr_mean_recent_risk",
+    "nbr_mean_weighted_recent",
+]
+
+# 實驗7 新增：經驗貝氏收縮（由 ml/build_eb_features.py 產生；只用該時間窗特徵年份的事故數，無標籤資訊）
+EB_FEATURE_COLUMNS = [
+    "eb_rate",
+    "eb_rate_ratio",
+    "eb_weight",
+]
+
+# 實驗10 新增：周邊設施密度（由 ml/build_poi_features.py 產生；OSM 設施點，無事故資訊，所有年份相同）
+POI_FEATURE_COLUMNS = [
+    "poi_subway_300",
+    "poi_bus_stop_200",
+    "poi_school_300",
+    "poi_market_300",
+    "poi_medical_300",
+    "poi_shop_200",
+    "poi_food_200",
+    "poi_parking_200",
+    "poi_total_200",
+]
+
+# 實驗12 新增：路口所在里的人口特徵（由 ml/build_pop_features.py 產生；110–112 年 12 月平均，所有年份相同）
+POP_FEATURE_COLUMNS = [
+    "pop_density_village",
+    "pop_share_0_14",
+    "pop_share_65plus",
+]
+
+FEATURE_COLUMNS = (
+    BASE_FEATURE_COLUMNS
+    + CONTEXT_HISTORY_FEATURE_COLUMNS
+    + NETWORK_FEATURE_COLUMNS
+    + NEIGHBOR_ACCIDENT_FEATURE_COLUMNS
+    + EB_FEATURE_COLUMNS
+    + POI_FEATURE_COLUMNS
+    + POP_FEATURE_COLUMNS
+)
 
 FORBIDDEN_FEATURE_COLUMNS = {
     ID_COLUMN,
@@ -111,6 +165,32 @@ FEATURE_LABELS = {
     "hist_dark_ratio": "歷史夜間或低光線事故比例",
     "hist_peak_acc_count": "歷史尖峰事故數",
     "hist_rain_acc_count": "歷史雨天事故數",
+    "net_degree": "路網連接數",
+    "net_mean_neighbor_degree": "相鄰路口平均連接數",
+    "net_n_within_2hops": "2步內可達路口數",
+    "net_n_within_3hops": "3步內可達路口數",
+    "net_pagerank": "路網PageRank",
+    "net_betweenness": "路網介數中心性",
+    "nbr_mean_acc_count": "鄰居歷史事故數平均",
+    "nbr_max_acc_count": "鄰居歷史事故數最大值",
+    "nbr_mean_acc_rate": "鄰居歷史年均事故率平均",
+    "nbr_mean_recent_risk": "鄰居前一年度風險等級平均",
+    "nbr_mean_weighted_recent": "鄰居近期加權事故數平均",
+    "eb_rate": "經驗貝氏收縮後事故率",
+    "eb_rate_ratio": "收縮後事故率÷同類平均",
+    "eb_weight": "對自身資料的信任比重",
+    "poi_subway_300": "300公尺內捷運出入口數",
+    "poi_bus_stop_200": "200公尺內公車站數",
+    "poi_school_300": "300公尺內學校數",
+    "poi_market_300": "300公尺內市場數",
+    "poi_medical_300": "300公尺內醫療院所數",
+    "poi_shop_200": "200公尺內便利商店與賣場數",
+    "poi_food_200": "200公尺內餐飲店數",
+    "poi_parking_200": "200公尺內停車場與加油站數",
+    "poi_total_200": "200公尺內設施總數",
+    "pop_density_village": "所在里人口密度",
+    "pop_share_0_14": "所在里0至14歲人口比例",
+    "pop_share_65plus": "所在里65歲以上人口比例",
 }
 
 

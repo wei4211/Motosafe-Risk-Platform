@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"></head><body>
+<svg width="960" height="850" viewBox="0 0 960 850" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+  <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#777"/></marker>
+</defs>
+
+<!-- 使用者介面層 -->
+<rect class="layer" x="30" y="20" width="660" height="150" rx="14"/>
+<text class="t" x="56" y="54" font-size="21">使用者介面層</text>
+<text class="s" x="56" y="80" font-size="14.5">Next.js 14　Tailwind CSS　Leaflet.js　OpenStreetMap</text>
+<rect class="box" x="66" y="98" width="200" height="52" rx="8"/><text x="166" y="130" font-size="16.5" text-anchor="middle" fill="#222">手機瀏覽器</text>
+<rect class="box" x="286" y="98" width="200" height="52" rx="8"/><text x="386" y="130" font-size="16.5" text-anchor="middle" fill="#222">桌機瀏覽器</text>
+<g font-size="14" fill="#333" text-anchor="middle">
+  <rect x="512" y="100" width="22" height="22" rx="4" fill="#6bbf59"/><text x="523" y="143">低</text>
+  <rect x="554" y="100" width="22" height="22" rx="4" fill="#f2c94c"/><text x="565" y="143">中</text>
+  <rect x="596" y="100" width="22" height="22" rx="4" fill="#f2994a"/><text x="607" y="143">高</text>
+  <rect x="638" y="100" width="22" height="22" rx="4" fill="#d64541"/><text x="649" y="143">極高</text>
+</g>
+
+<!-- 層間連線 -->
+<line class="ln" x1="330" y1="170" x2="330" y2="208" marker-end="url(#a)"/>
+<line class="ln" x1="362" y1="210" x2="362" y2="172" marker-end="url(#a)"/>
+
+<!-- 核心運算層 -->
+<rect class="layer" x="30" y="210" width="660" height="430" rx="14"/>
+<text class="t" x="56" y="244" font-size="21">核心運算層</text>
+<text class="s" x="56" y="270" font-size="14.5">FastAPI　Random Forest　SHAP　OpenAI GPT API</text>
+
+<rect class="box" x="60" y="290" width="186" height="72" rx="8"/>
+<text class="t" x="153" y="320" font-size="16.5" text-anchor="middle">① 解析輸入</text>
+<text class="s" x="153" y="345" font-size="14" text-anchor="middle">起訖點＋出發時間</text>
+<rect class="box" x="267" y="290" width="186" height="72" rx="8"/>
+<text class="t" x="360" y="320" font-size="16.5" text-anchor="middle">② 路線取得</text>
+<text class="s" x="360" y="345" font-size="14" text-anchor="middle">OSRM API</text>
+<rect class="box" x="474" y="290" width="186" height="72" rx="8"/>
+<text class="t" x="567" y="320" font-size="16.5" text-anchor="middle">③ 天氣取得</text>
+<text class="s" x="567" y="345" font-size="14" text-anchor="middle">中央氣象署 API</text>
+<line class="ln" x1="246" y1="326" x2="265" y2="326" marker-end="url(#a)"/>
+<line class="ln" x1="453" y1="326" x2="472" y2="326" marker-end="url(#a)"/>
+
+<rect class="box" x="370" y="400" width="290" height="92" rx="8" style="fill:#e6e5df"/>
+<text class="t" x="515" y="430" font-size="16.5" text-anchor="middle">④ 危險指數預測</text>
+<text class="s" x="515" y="455" font-size="14" text-anchor="middle">Random Forest 四類別分類模型</text>
+<text class="s" x="515" y="477" font-size="14" text-anchor="middle">SHAP 特徵貢獻度計算</text>
+<rect class="box" x="60" y="400" width="290" height="92" rx="8" style="fill:#e6e5df"/>
+<text class="t" x="205" y="430" font-size="16.5" text-anchor="middle">⑤ 說明文字生成</text>
+<text class="s" x="205" y="455" font-size="14" text-anchor="middle">OpenAI GPT API 產生預警說明</text>
+<text class="s" x="205" y="477" font-size="14" text-anchor="middle">API 失敗時切換 Fallback 機制</text>
+<line class="ln" x1="567" y1="362" x2="567" y2="398" marker-end="url(#a)"/>
+<line class="ln" x1="370" y1="446" x2="352" y2="446" marker-end="url(#a)"/>
+
+<rect x="190" y="540" width="340" height="74" rx="8" fill="#1d1d1d"/>
+<text x="360" y="570" font-size="17" font-weight="600" text-anchor="middle" fill="#fff">輸出整合</text>
+<text x="360" y="596" font-size="14.5" text-anchor="middle" fill="#ddd">路線風險地圖　＋　自然語言預警說明</text>
+<line class="ln" x1="205" y1="492" x2="290" y2="538" marker-end="url(#a)"/>
+<line class="ln" x1="515" y1="492" x2="430" y2="538" marker-end="url(#a)"/>
+
+<!-- 層間連線 -->
+<line class="ln" x1="346" y1="640" x2="346" y2="678"/>
+
+<!-- 資料儲存層 -->
+<rect class="layer" x="30" y="680" width="660" height="150" rx="14"/>
+<text class="t" x="56" y="714" font-size="21">資料儲存層</text>
+<rect class="box" x="60" y="732" width="290" height="80" rx="8"/>
+<text class="t" x="205" y="762" font-size="16.5" text-anchor="middle">PostgreSQL</text>
+<text class="s" x="205" y="788" font-size="14" text-anchor="middle">路口聚合特徵資料、歷史事故統計</text>
+<rect class="box" x="370" y="732" width="290" height="80" rx="8"/>
+<text class="t" x="515" y="762" font-size="16.5" text-anchor="middle">Random Forest 模型（joblib）</text>
+<text class="s" x="515" y="788" font-size="14" text-anchor="middle">模型檔與 SHAP 解釋器</text>
+
+<!-- 外部 API -->
+<text class="t" x="830" y="262" font-size="18" text-anchor="middle">外部 API</text>
+<g text-anchor="middle">
+  <rect class="layer" x="720" y="282" width="220" height="60" rx="8" style="stroke-width:1.5"/>
+  <text class="t" x="830" y="307" font-size="16">OSRM</text><text class="s" x="830" y="330" font-size="13.5">路線規劃</text>
+  <rect class="layer" x="720" y="354" width="220" height="60" rx="8" style="stroke-width:1.5"/>
+  <text class="t" x="830" y="379" font-size="16">Nominatim</text><text class="s" x="830" y="402" font-size="13.5">地址解析</text>
+  <rect class="layer" x="720" y="426" width="220" height="60" rx="8" style="stroke-width:1.5"/>
+  <text class="t" x="830" y="451" font-size="16">中央氣象署</text><text class="s" x="830" y="474" font-size="13.5">即時天氣資料</text>
+  <rect class="layer" x="720" y="498" width="220" height="60" rx="8" style="stroke-width:1.5"/>
+  <text class="t" x="830" y="523" font-size="16">OpenAI GPT</text><text class="s" x="830" y="546" font-size="13.5">自然語言生成</text>
+</g>
+<line class="dash" x1="720" y1="312" x2="694" y2="312" marker-end="url(#ad)"/>
+<line class="dash" x1="720" y1="384" x2="694" y2="384" marker-end="url(#ad)"/>
+<line class="dash" x1="720" y1="456" x2="694" y2="456" marker-end="url(#ad)"/>
+<line class="dash" x1="720" y1="528" x2="694" y2="528" marker-end="url(#ad)"/>
+</svg></body></html>

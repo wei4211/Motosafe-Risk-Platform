@@ -1,0 +1,8 @@
+html,body{margin:0;padding:0;background:#fff}
+svg{display:block;font-family:"PingFang TC","Heiti TC","Hiragino Sans GB",sans-serif}
+.t{font-weight:600;fill:#1f1f1f}
+.s{fill:#555}
+.box{fill:#f1f0ec;stroke:#9a9890;stroke-width:1.4}
+.layer{fill:#fff;stroke:#222;stroke-width:2}
+.ln{stroke:#555;stroke-width:1.6;fill:none}
+.dash{stroke:#777;stroke-width:1.4;fill:none;stroke-dasharray:6 5}

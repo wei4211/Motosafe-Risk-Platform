@@ -1,0 +1,322 @@
+<title>機車安全路線雛形（修正資料）</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 版面：左側操作面板＋右側自繪路網地圖；地圖只用路網線條，不用底圖 */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --ink:#18202b; --muted:#5d6878; --line:#d9dfe6;
+  --road:#b9c2cd; --accent:#1d5fae; --accent-soft:#e3ecf7; --fast:#7c8796;
+  --lv0:#6aa47a; --lv1:#e0a43a; --lv2:#d0473b; --start:#1d5fae; --end:#18202b;
+  --sans:"Noto Sans TC","PingFang TC","Heiti TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161c; --panel:#19212a; --ink:#e5eaf0; --muted:#97a3b2; --line:#2b3542;
+  --road:#3a4553; --accent:#79aef0; --accent-soft:#1f2e42; --fast:#8d98a7;
+  --lv0:#78b98a; --lv1:#e8b452; --lv2:#ee7468; --start:#79aef0; --end:#e5eaf0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161c; --panel:#19212a; --ink:#e5eaf0; --muted:#97a3b2; --line:#2b3542;
+  --road:#3a4553; --accent:#79aef0; --accent-soft:#1f2e42; --fast:#8d98a7;
+  --lv0:#78b98a; --lv1:#e8b452; --lv2:#ee7468; --start:#79aef0; --end:#e5eaf0; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6}
+.app{display:grid;grid-template-columns:340px 1fr;height:100%;gap:0}
+.panel{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding-block:20px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;display:flex;flex-direction:column;gap:18px;min-width:0}
+h1{font-size:1.25rem;margin:0;line-height:1.35;text-wrap:balance}
+.sub{color:var(--muted);font-size:.85rem;margin:4px 0 0}
+.lbl{font-size:.75rem;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg.two{grid-template-columns:1fr 1fr}
+.seg button{font:inherit;font-size:.9rem;padding:8px 6px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel);font-weight:700}
+.seg button:focus-visible,.zoom button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.lam{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.stat b{display:block;font-family:var(--mono);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.78rem;color:var(--muted)}
+.cmp{background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-size:.9rem}
+.hint{font-size:.85rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend .ln{width:18px;height:0;border-radius:0;border-top:3px solid var(--accent);vertical-align:3px}
+.legend .ln.f{border-top:2px dashed var(--fast)}
+.info{border:1px solid var(--line);border-radius:8px;padding:12px}
+.info h3{margin:0 0 4px;font-size:1rem}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 9px;border-radius:999px;color:#fff;margin-left:6px;vertical-align:2px}
+.info ul{margin:8px 0 0;padding-left:1.1em;font-size:.88rem}
+.info li{margin-bottom:3px}
+.up{color:var(--lv2)} .down{color:var(--lv0)}
+.foot{font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.mapwrap{position:relative;min-width:0;min-height:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;background:var(--bg)}
+.zoom{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:14px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1.1rem;cursor:pointer}
+.status{position:absolute;left:14px;bottom:max(14px,env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.82rem;color:var(--muted)}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr;grid-template-rows:55% auto;height:auto;min-height:100%}
+  .mapwrap{order:-1;height:58vh}
+  .panel{border-right:0;border-top:1px solid var(--line);padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+</style>
+
+<div class="app">
+  <aside class="panel">
+    <div>
+      <h1>機車安全路線雛形（修正資料）</h1>
+      <p class="sub">臺北市｜研究框架第 7 步：可解釋的網頁平台（雛形）｜使用修正事故分組後的資料</p>
+    </div>
+
+    <div>
+      <div class="lbl">點地圖做什麼</div>
+      <div class="seg two" role="group" aria-label="地圖點擊模式">
+        <button id="modeRoute" aria-pressed="true">規劃路線</button>
+        <button id="modeInfo" aria-pressed="false">查看路口</button>
+      </div>
+      <p class="hint" id="modeHint" style="margin:6px 0 0">點一下設起點，再點一下設終點。拖曳移動地圖，滾輪或右上角按鈕縮放。</p>
+    </div>
+
+    <div>
+      <div class="lbl">時間與風險的取捨</div>
+      <div class="seg" role="group" aria-label="路線偏好">
+        <button data-lam="0" aria-pressed="false">最快</button>
+        <button data-lam="10" aria-pressed="true">平衡</button>
+        <button data-lam="60" aria-pressed="false">最安全</button>
+      </div>
+      <div style="margin-top:10px">
+        <input type="range" id="lam" min="0" max="120" step="1" value="10" aria-label="λ：願意多花幾秒避開 1 件期望事故">
+        <div class="lam"><span>只看時間</span><span>λ = <span class="num" id="lamVal">10</span> 秒／件</span><span>重視安全</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="lbl">這條路線</div>
+      <div class="stats">
+        <div class="stat"><b id="sTime">–</b><span>騎乘時間（分）</span></div>
+        <div class="stat"><b id="sDist">–</b><span>距離（公里）</span></div>
+        <div class="stat"><b id="sDanger">–</b><span>經過危險路口</span></div>
+        <div class="stat"><b id="sRisk">–</b><span>沿途期望事故（件／年）</span></div>
+      </div>
+      <div class="cmp" id="cmp" style="margin-top:10px">–</div>
+    </div>
+
+    <div class="info" id="info">
+      <h3>路口說明</h3>
+      <p class="hint" style="margin:0">切到「查看路口」後點地圖上的路口，會顯示模型預測與主要原因。</p>
+    </div>
+
+    <div>
+      <div class="lbl">圖例</div>
+      <div class="legend">
+        <span><i style="background:var(--lv2)"></i>危險</span>
+        <span><i style="background:var(--lv1)"></i>注意</span>
+        <span><i style="background:var(--lv0)"></i>低</span>
+        <span><i class="ln"></i>建議路線</span>
+        <span><i class="ln f"></i>最快路線</span>
+      </div>
+    </div>
+
+    <p class="foot">雛形說明：路口風險為 XGBoost Poisson（64 個特徵）、路段風險為 XGBoost Poisson，皆只用 110–112 年資料預測 113 年；本版使用修正事故分組後的資料（分析 4、實驗 24、25），原始資料版本另有一份雛形；三級提醒由 Random Forest 基準版本四級合併（中＋高＝注意）。旅行時間依道路等級假設速度與路口延遲；已排除快速道路與公車專用道。路線風險是相對指標，不是個人事故機率。路網 © OpenStreetMap contributors。</p>
+  </aside>
+
+  <div class="mapwrap">
+    <canvas id="map" aria-label="臺北市路網地圖"></canvas>
+    <div class="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button></div>
+    <div class="status" id="status">載入路網中…</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const cv = $("map"), ctx = cv.getContext("2d");
+  let D, N, lat, lon, X, Y, adjStart, adjTo, adjT, adjR, adjE, realIdx = [];
+  let view = {s: 1, ox: 0, oy: 0}, lam = 10, mode = "route";
+  let start = {lat: 25.0478, lon: 121.5170}, end = {lat: 25.0330, lon: 121.5654};
+  let route = null, fast = null, picked = null, pending = null;
+  const LAT0 = 25.06, K = 111320, KX = K * Math.cos(LAT0 * Math.PI / 180);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  function proj(la, lo) { return [(lo - 121.55) * KX, -(la - LAT0) * K]; }
+  function toScreen(x, y) { return [x * view.s + view.ox, y * view.s + view.oy]; }
+  function toWorld(px, py) { return [(px - view.ox) / view.s, (py - view.oy) / view.s]; }
+  function unproj(x, y) { return [LAT0 - y / K, 121.55 + x / KX]; }
+
+  function resize() {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, r.width * dpr); cv.height = Math.max(1, r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function fit() {
+    const r = cv.getBoundingClientRect();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < N; i++) { x0 = Math.min(x0, X[i]); x1 = Math.max(x1, X[i]); y0 = Math.min(y0, Y[i]); y1 = Math.max(y1, Y[i]); }
+    view.s = Math.min(r.width / (x1 - x0), r.height / (y1 - y0)) * 0.95;
+    view.ox = r.width / 2 - (x0 + x1) / 2 * view.s; view.oy = r.height / 2 - (y0 + y1) / 2 * view.s;
+  }
+  function focusRoute() {
+    if (!route) return;
+    const r = cv.getBoundingClientRect();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of [...route.path, ...fast.path]) { x0 = Math.min(x0, X[p]); x1 = Math.max(x1, X[p]); y0 = Math.min(y0, Y[p]); y1 = Math.max(y1, Y[p]); }
+    const pad = 1600;
+    view.s = Math.min(r.width / (x1 - x0 + pad), r.height / (y1 - y0 + pad));
+    view.ox = r.width / 2 - (x0 + x1) / 2 * view.s; view.oy = r.height / 2 - (y0 + y1) / 2 * view.s;
+  }
+
+  // ---------- 路線：Dijkstra（二元堆積） ----------
+  function nearest(la, lo, k) {
+    const [x, y] = proj(la, lo), c = [];
+    for (let i = 0; i < N; i++) { const d = Math.hypot(X[i] - x, Y[i] - y); if (d <= 200) c.push([d, i]); }
+    c.sort((a, b) => a[0] - b[0]);
+    if (!c.length) { let b = 0, bd = Infinity; for (let i = 0; i < N; i++) { const d = Math.hypot(X[i] - x, Y[i] - y); if (d < bd) { bd = d; b = i; } } c.push([bd, b]); }
+    return c.slice(0, k).map(([d, i]) => ({i, walk: d / (5 / 3.6)}));
+  }
+  function dijkstra(srcs, L) {
+    const dist = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), pe = new Int32Array(N).fill(-1);
+    const h = []; const push = (d, v) => { h.push([d, v]); let i = h.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } };
+    const pop = () => { const t = h[0], l = h.pop(); if (h.length) { h[0] = l; let i = 0; for (;;) { const a = 2 * i + 1, b = a + 1; let m = i; if (a < h.length && h[a][0] < h[m][0]) m = a; if (b < h.length && h[b][0] < h[m][0]) m = b; if (m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m; } } return t; };
+    for (const s of srcs) { if (s.walk < dist[s.i]) { dist[s.i] = s.walk; push(s.walk, s.i); } }
+    while (h.length) {
+      const [d, u] = pop(); if (d > dist[u]) continue;
+      for (let k = adjStart[u]; k < adjStart[u + 1]; k++) {
+        const v = adjTo[k], nd = d + adjT[k] + L * adjR[k];
+        if (nd < dist[v]) { dist[v] = nd; prev[v] = u; pe[v] = k; push(nd, v); }
+      }
+    }
+    return {dist, prev, pe};
+  }
+  function plan(L) {
+    const os = nearest(start.lat, start.lon, 3), ds = nearest(end.lat, end.lon, 3);
+    const r = dijkstra(os, L);
+    let best = null, bv = Infinity;
+    for (const d of ds) { const v = r.dist[d.i] + d.walk; if (v < bv) { bv = v; best = d.i; } }
+    if (best === null || !isFinite(bv)) return null;
+    const path = [], edges = []; let c = best;
+    while (c !== -1) { path.push(c); if (r.pe[c] >= 0) edges.push(r.pe[c]); c = r.prev[c]; }
+    path.reverse();
+    let t = 0, risk = 0, len = 0; for (const e of edges) { t += adjT[e]; risk += adjR[e]; len += adjE[e]; }
+    const danger = path.filter(p => D.nodes.lv[p] === 2).length, warn = path.filter(p => D.nodes.lv[p] === 1).length;
+    return {path, t, risk, len, danger, warn};
+  }
+  function recompute() {
+    fast = plan(0); route = plan(lam);
+    if (!route) { $("cmp").textContent = "找不到路線，請換個位置再試。"; draw(); return; }
+    $("sTime").textContent = (route.t / 60).toFixed(1);
+    $("sDist").textContent = (route.len / 1000).toFixed(2);
+    $("sDanger").textContent = route.danger;
+    $("sRisk").textContent = route.risk.toFixed(0);
+    const dt = route.t - fast.t, dr = fast.risk > 0 ? (1 - route.risk / fast.risk) * 100 : 0;
+    $("cmp").innerHTML = lam === 0 ? "目前就是最快路線。把偏好調向「安全」，可以看到繞開危險路口要多花多少時間。"
+      : `和最快路線相比：多花 <b class="num">${(dt / 60).toFixed(1)}</b> 分鐘（<span class="num">+${(dt / fast.t * 100).toFixed(0)}%</span>），沿途期望事故少 <b class="num">${dr.toFixed(0)}%</b>，危險路口從 <span class="num">${fast.danger}</span> 個變 <span class="num">${route.danger}</span> 個。`;
+    draw();
+  }
+
+  // ---------- 繪圖 ----------
+  function draw() {
+    if (!D) return;
+    const r = cv.getBoundingClientRect(); ctx.clearRect(0, 0, r.width, r.height);
+    ctx.fillStyle = css("--bg"); ctx.fillRect(0, 0, r.width, r.height);
+    ctx.strokeStyle = css("--road"); ctx.lineWidth = view.s > 0.08 ? 1.2 : 0.6; ctx.beginPath();
+    const U = D.edges.u, V = D.edges.v;
+    for (let k = 0; k < U.length; k++) {
+      const a = U[k], b = V[k]; if (a > b) continue;
+      const [x1, y1] = toScreen(X[a], Y[a]), [x2, y2] = toScreen(X[b], Y[b]);
+      if ((x1 < -50 && x2 < -50) || (x1 > r.width + 50 && x2 > r.width + 50) || (y1 < -50 && y2 < -50) || (y1 > r.height + 50 && y2 > r.height + 50)) continue;
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
+    const col = [css("--lv0"), css("--lv1"), css("--lv2")];
+    const showAll = view.s > 0.05, rad = Math.max(1.6, Math.min(4.5, view.s * 30));
+    for (const lv of showAll ? [0, 1, 2] : [2]) {
+      ctx.fillStyle = col[lv]; ctx.beginPath();
+      for (const i of realIdx) {
+        if (D.nodes.lv[i] !== lv) continue;
+        const [x, y] = toScreen(X[i], Y[i]); if (x < -5 || y < -5 || x > r.width + 5 || y > r.height + 5) continue;
+        ctx.moveTo(x + rad, y); ctx.arc(x, y, rad, 0, 6.2832);
+      }
+      ctx.fill();
+    }
+    const line = (p, color, w, dash) => { if (!p) return; ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.lineJoin = "round"; ctx.beginPath(); p.path.forEach((n, j) => { const [x, y] = toScreen(X[n], Y[n]); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]); };
+    if (lam !== 0) line(fast, css("--fast"), 2.5, [6, 5]);
+    line(route, css("--accent"), 5, []);
+    const pin = (p, color, text) => { const [x, y] = proj(p.lat, p.lon), [sx, sy] = toScreen(x, y); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(sx, sy, 8, 0, 6.2832); ctx.fill(); ctx.fillStyle = css("--panel"); ctx.font = "700 10px " + css("--sans"); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, sx, sy + 0.5); };
+    pin(start, css("--start"), "起"); if (end) pin(end, css("--end"), "終");
+    if (picked !== null) { const [x, y] = toScreen(X[picked], Y[picked]); ctx.strokeStyle = css("--ink"); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, rad + 5, 0, 6.2832); ctx.stroke(); }
+  }
+
+  // ---------- 路口說明 ----------
+  const LV = ["低", "注意", "危險"], LVC = ["--lv0", "--lv1", "--lv2"];
+  function showInfo(i) {
+    picked = i; const lv = D.nodes.lv[i], mu = D.nodes.mu[i], ex = D.explain[String(D.nodes.osmid[i])] || [];
+    const up = ex.filter(e => e[2] > 0), dn = ex.filter(e => e[2] < 0);
+    $("info").innerHTML = `<h3>路口 <span class="num">${D.nodes.osmid[i]}</span>${lv == null ? "" : `<span class="pill" style="background:var(${LVC[lv]})">${LV[lv]}</span>`}</h3>
+      <div class="hint">預測明年約 <b class="num">${mu == null ? "–" : mu.toFixed(1)}</b> 件機車事故</div>
+      ${up.length ? `<div class="lbl" style="margin-top:10px">讓風險變高的主要原因</div><ul>${up.map(e => `<li><span class="up">▲</span> ${e[0]}：<span class="num">${e[1]}</span></li>`).join("")}</ul>` : ""}
+      ${dn.length ? `<div class="lbl" style="margin-top:8px">讓風險變低的原因</div><ul>${dn.map(e => `<li><span class="down">▼</span> ${e[0]}：<span class="num">${e[1]}</span></li>`).join("")}</ul>` : ""}
+      <p class="hint" style="margin:8px 0 0;font-size:.78rem">原因由模型的 SHAP 值計算：數值越偏離一般路口、對預測影響越大的因素排越前面。</p>`;
+    draw();
+  }
+  function pickNode(px, py) {
+    let b = null, bd = 18;
+    for (const i of realIdx) { const [x, y] = toScreen(X[i], Y[i]); const d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; b = i; } }
+    return b;
+  }
+
+  // ---------- 互動 ----------
+  const ptrs = new Map(); let down = null, pinch = null;
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]); down = {x: e.offsetX, y: e.offsetY, ox: view.ox, oy: view.oy, moved: false};
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: view.s, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2}; } });
+  cv.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
+    if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; zoomAt(pinch.cx, pinch.cy, pinch.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d / view.s); down.moved = true; return; }
+    if (!down) return; const dx = e.offsetX - down.x, dy = e.offsetY - down.y;
+    if (Math.hypot(dx, dy) > 4) down.moved = true;
+    if (down.moved) { view.ox = down.ox + dx; view.oy = down.oy + dy; draw(); }
+  });
+  cv.addEventListener("pointerup", e => {
+    ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
+    if (!down || down.moved || ptrs.size) { if (!ptrs.size) down = null; return; }
+    const px = e.offsetX, py = e.offsetY; down = null;
+    if (mode === "info") { const n = pickNode(px, py); if (n !== null) showInfo(n); return; }
+    const [la, lo] = unproj(...toWorld(px, py));
+    if (pending === null) { start = {lat: la, lon: lo}; end = null; route = fast = null; pending = 1; $("status").textContent = "已設起點，再點一下設終點"; draw(); }
+    else { end = {lat: la, lon: lo}; pending = null; $("status").textContent = "點地圖可重新設定起點"; recompute(); }
+  });
+  function zoomAt(px, py, f) { const ns = Math.min(Math.max(view.s * f, 0.01), 3); f = ns / view.s; view.ox = px - (px - view.ox) * f; view.oy = py - (py - view.oy) * f; view.s = ns; draw(); }
+  cv.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015)); }, {passive: false});
+  $("zin").onclick = () => { const r = cv.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1.5); };
+  $("zout").onclick = () => { const r = cv.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1 / 1.5); };
+  const setMode = m => { mode = m; $("modeRoute").setAttribute("aria-pressed", m === "route"); $("modeInfo").setAttribute("aria-pressed", m === "info");
+    $("modeHint").textContent = m === "route" ? "點一下設起點，再點一下設終點。拖曳移動地圖，滾輪或右上角按鈕縮放。" : "點地圖上的彩色圓點，查看該路口的預測與原因。放大後才會顯示所有路口。"; };
+  $("modeRoute").onclick = () => setMode("route"); $("modeInfo").onclick = () => setMode("info");
+  const presets = [...document.querySelectorAll("[data-lam]")];
+  const setLam = v => { lam = v; $("lam").value = v; $("lamVal").textContent = v; presets.forEach(b => b.setAttribute("aria-pressed", +b.dataset.lam === v)); if (end && pending === null) recompute(); };
+  presets.forEach(b => b.onclick = () => setLam(+b.dataset.lam));
+  $("lam").addEventListener("input", e => setLam(+e.target.value));
+  window.addEventListener("resize", resize);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+  new MutationObserver(draw).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+
+  // ---------- 載入 ----------
+  fetch("data.json").then(r => r.json()).then(d => {
+    D = d; N = d.nodes.lat.length; lat = d.nodes.lat; lon = d.nodes.lon;
+    X = new Float64Array(N); Y = new Float64Array(N);
+    for (let i = 0; i < N; i++) { const [x, y] = proj(lat[i], lon[i]); X[i] = x; Y[i] = y; if (d.nodes.real[i] && d.nodes.lv[i] != null) realIdx.push(i); }
+    const M = d.edges.u.length; adjStart = new Int32Array(N + 1);
+    for (let k = 0; k < M; k++) adjStart[d.edges.u[k] + 1]++;
+    for (let i = 0; i < N; i++) adjStart[i + 1] += adjStart[i];
+    const fill = adjStart.slice(0, N); adjTo = new Int32Array(M); adjT = new Float64Array(M); adjR = new Float64Array(M); adjE = new Float64Array(M);
+    for (let k = 0; k < M; k++) { const p = fill[d.edges.u[k]]++; adjTo[p] = d.edges.v[k]; adjT[p] = d.edges.t[k]; adjR[p] = d.edges.r[k]; adjE[p] = d.edges.len[k]; }
+    resize(); recompute(); focusRoute(); draw();
+    $("status").textContent = "示範：台北車站 → 台北 101。點地圖可重新設定起點";
+    const first = route.path.find(p => D.nodes.lv[p] === 2); if (first !== undefined) showInfo(first);
+  }).catch(() => { $("status").textContent = "路網資料載入失敗，請重新整理頁面。"; });
+})();
+</script>

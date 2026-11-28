@@ -1,0 +1,25 @@
+=== Random Forest | 不平衡處理：balanced
+    參數（沿用實驗3，未重調）：{'max_depth': 12, 'max_features': 'sqrt', 'min_samples_leaf': 3, 'min_samples_split': 5, 'n_estimators': 700}
+
+[原特徵] 特徵 29 個 | 單年標籤 CV Macro F1 0.5018 ±0.0004
+   單年標籤: holdout Macro F1 0.5171 ±0.0002 | 中 0.1889 高 0.4941 極高 0.6451
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5620 ±0.0014 | 中 0.4042 高 0.4906 極高 0.7284
+
+[+路網位置] 特徵 35 個 | 單年標籤 CV Macro F1 0.5041 ±0.0010
+   單年標籤: holdout Macro F1 0.5212 ±0.0011 | 中 0.2017 高 0.4894 極高 0.6490
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5655 ±0.0005 | 中 0.3974 高 0.4855 極高 0.7329
+
+[+鄰居事故] 特徵 34 個 | 單年標籤 CV Macro F1 0.4960 ±0.0009
+   單年標籤: holdout Macro F1 0.5258 ±0.0012 | 中 0.2405 高 0.4646 極高 0.6426
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5649 ±0.0008 | 中 0.4409 高 0.4499 極高 0.7641
+
+[+兩者] 特徵 40 個 | 單年標籤 CV Macro F1 0.4985 ±0.0005
+   單年標籤: holdout Macro F1 0.5298 ±0.0014 | 中 0.2578 高 0.4580 極高 0.6461
+   兩年標籤（只用不重疊的 train_y111）: holdout Macro F1 0.5687 ±0.0013 | 中 0.4320 高 0.4611 極高 0.7637
+
+--- 相對『原特徵』的變化（Macro F1）---
+  +路網位置    CV +0.0023 | 單年holdout +0.0041 | 兩年holdout +0.0035
+  +鄰居事故    CV -0.0058 | 單年holdout +0.0087 | 兩年holdout +0.0029
+  +兩者      CV -0.0033 | 單年holdout +0.0127 | 兩年holdout +0.0067
+
+結果已存到 ml/experiments/實驗6_新增特徵_路網位置與鄰居事故_vs_原特徵/結果/random_forest.json

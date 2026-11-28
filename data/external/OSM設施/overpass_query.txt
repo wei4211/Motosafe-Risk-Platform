@@ -1,0 +1,13 @@
+[out:json][timeout:180];
+area["name"="臺北市"]["admin_level"="4"]->.tp;
+(
+  nwr["amenity"~"^(school|kindergarten|university|college)$"](area.tp);
+  nwr["railway"="subway_entrance"](area.tp);
+  nwr["station"="subway"](area.tp);
+  nwr["highway"="bus_stop"](area.tp);
+  nwr["amenity"~"^(marketplace|hospital|clinic)$"](area.tp);
+  nwr["shop"~"^(convenience|supermarket|mall|department_store)$"](area.tp);
+  nwr["amenity"~"^(restaurant|fast_food|cafe|bar|pub)$"](area.tp);
+  nwr["amenity"~"^(fuel|parking)$"](area.tp);
+);
+out center tags;
