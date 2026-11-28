@@ -17,6 +17,7 @@
 │   ├── *.py                 最新版程式碼
 │   ├── features/            訓練用特徵表（單年 / 兩年標籤各一份）
 │   ├── experiments/         ★ 每個實驗一個資料夾：說明 + 當時的程式碼快照
+│   ├── route/               ★ 路線規劃、決策評估、平台雛形（網頁要用的資料在這裡）
 │   ├── artifacts/           ★ 實驗輸出（報告、指標、模型）：run_* 資料夾 + latest_run.json
 │   └── legacy/              更早的舊版輸出（隔離保存，平常不用看）
 ├── backend/               後端（還沒開始）
@@ -27,7 +28,8 @@
 
 | 我想要 | 去這裡 |
 |---|---|
-| 了解整個專案現況 | `docs/專案進度說明.md` |
+| **接手做網頁** | **`docs/網頁組交接說明.md`** |
+| 了解整個專案現況 | `docs/專案進度說明.md`（較舊，最新進度以 `ml/experiments/README.md` 為準） |
 | 看每個實驗改了什麼、分數多少 | `ml/experiments/README.md`（總表）→ 點進各實驗 |
 | 查某個實驗的完整原始數據 | `docs/ML實驗紀錄.md`，或 `ml/artifacts/<run>/ml_report.md` |
 | 看某個實驗的某個模型 | `ml/experiments/實驗N_…/random_forest.py`（或 extra_trees / xgboost_model / logistic_regression），每個模型一支、幾分鐘跑完 |
@@ -39,6 +41,8 @@
 | 對照原始計畫 | `docs/構想書/修訂版v2.pdf` |
 
 ## 目前的實驗（簡表）
+
+> 這張簡表只到實驗7；實驗8–26 與分析1–4 見 `ml/experiments/README.md`。
 
 | 實驗 | 改了什麼 | 模型 | Holdout Macro F1 | 備註 |
 |---|---|---|---|---|
