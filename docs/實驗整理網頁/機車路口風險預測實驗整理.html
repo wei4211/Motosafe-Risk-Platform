@@ -1,0 +1,716 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>機車路口風險預測實驗整理</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 版面：單欄閱讀稿，左側以「步驟號」串起實驗脈絡；數字一律等寬對齊 */
+:root{
+  --bg:#f5f7fa; --paper:#ffffff; --ink:#1a2330; --muted:#5b6676; --line:#dde3ea;
+  --accent:#1f5fa8; --accent-soft:#e6eef8; --good:#2f7d4f; --good-soft:#e5f3ea; --warn:#9a6a12; --warn-soft:#fbf1dc;
+  --bad:#a63d32; --bad-soft:#f8e6e3;
+  --r0:#4f9d5c; --r1:#e2b93b; --r2:#e88a3c; --r3:#cf4a3e;
+  --sans:"Noto Sans TC","PingFang TC","Heiti TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171e; --paper:#1a212b; --ink:#e6ebf1; --muted:#9aa6b5; --line:#2c3644;
+  --accent:#7fb0ea; --accent-soft:#1e2d42; --good:#7cc79a; --good-soft:#1b3125; --warn:#e2b860; --warn-soft:#352a14;
+  --bad:#ec8c80; --bad-soft:#3a1f1c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171e; --paper:#1a212b; --ink:#e6ebf1; --muted:#9aa6b5; --line:#2c3644;
+  --accent:#7fb0ea; --accent-soft:#1e2d42; --good:#7cc79a; --good-soft:#1b3125; --warn:#e2b860; --warn-soft:#352a14;
+  --bad:#ec8c80; --bad-soft:#3a1f1c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75}
+.wrap{max-width:900px;margin:0 auto;padding-block:40px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.3;margin:0 0 8px;text-wrap:balance}
+h2{font-size:1.35rem;margin:0 0 14px;text-wrap:balance}
+h3{font-size:1.08rem;margin:22px 0 8px}
+p{margin:0 0 12px}
+.sub{color:var(--muted);margin:0}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;color:var(--accent);font-weight:700;margin-bottom:6px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:24px clamp(16px,4vw,32px);margin-top:20px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tblwrap{overflow-x:auto;margin:10px 0 14px}
+table{border-collapse:collapse;width:100%;font-size:.94rem;min-width:520px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--muted);font-size:.85rem;background:var(--bg)}
+td.r,th.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hl td{background:var(--accent-soft)}
+tr.best td{background:var(--good-soft)}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0}
+.callout.good{border-color:var(--good);background:var(--good-soft)}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.bad{border-color:var(--bad);background:var(--bad-soft)}
+.callout p:last-child{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:10px 0}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.card b{display:block;margin-bottom:4px}
+.card .why{color:var(--muted);font-size:.9rem;margin-top:6px}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.tag.ctrl{background:var(--warn-soft);color:var(--warn)}
+.tag.main{background:var(--accent-soft);color:var(--accent)}
+.tag.no{background:var(--bad-soft);color:var(--bad)}
+.tag.yes{background:var(--good-soft);color:var(--good)}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;margin-top:8px}
+.step .n{font-family:var(--mono);font-size:1.4rem;color:var(--accent);line-height:1.2}
+.step>div{min-width:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.88rem;margin-bottom:8px}
+.lbl{font-weight:700;color:var(--ink)}
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.lv{display:flex;align-items:center;gap:6px;font-size:.9rem}
+.lv i{width:12px;height:12px;border-radius:3px;display:inline-block}
+ol.flow{margin:6px 0 0;padding-left:1.3em}
+ol.flow li{margin-bottom:4px}
+.chart text{fill:var(--ink);font-family:var(--sans);font-size:13px}
+.chart .ax{fill:var(--muted);font-size:11px}
+.chart .v{font-family:var(--mono);font-size:12px}
+ul.q{margin:6px 0 0;padding-left:1.2em} ul.q li{margin-bottom:10px}
+.foot{color:var(--muted);font-size:.86rem;margin-top:20px}
+
+.shap{--g1:#2a78d6;--g2:#eb6834;--g3:#1baf7a;--g4:#6250d6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .shap{--g1:#3987e5;--g2:#d95926;--g3:#199e70;--g4:#9085e9}}
+:root[data-theme="dark"] .shap{--g1:#3987e5;--g2:#d95926;--g3:#199e70;--g4:#9085e9}
+.shap .row{display:grid;grid-template-columns:minmax(0,13.5em) 1fr;gap:10px;align-items:center;font-size:.9rem;margin:3px 0}
+.shap .nm{text-align:right;color:var(--ink);overflow-wrap:anywhere;line-height:1.35}
+.shap .tr{display:flex;align-items:center;gap:6px;min-width:0}
+.shap .b{height:16px;border-radius:0 4px 4px 0;flex:none}
+.shap .v{font-family:var(--mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.shap .row:hover .nm{font-weight:700}
+.shap .stack{display:flex;gap:2px;height:26px;margin:8px 0 6px}
+.shap .stack span{display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--mono);font-size:.8rem;font-weight:700}
+.shap .stack span:first-child{border-radius:4px 0 0 4px}.shap .stack span:last-child{border-radius:0 4px 4px 0}
+.shap .lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.85rem;color:var(--muted)}
+.shap .lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media (max-width:560px){.shap .row{grid-template-columns:minmax(0,9em) 1fr;font-size:.82rem}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">畢業專題｜整合機器學習與地理資訊之機車路線風險評估平台</div>
+  <h1>機車路口風險預測：實驗整理</h1>
+  <p class="sub">ML 組實驗紀錄與結果，供與指導老師討論（2026 年 11 月 28 日更新：實驗 0–25、分析 1–5，以及老師研究框架的路線規劃與平台雛形）</p>
+
+  <!-- 一頁看完 -->
+  <section>
+    <h2>一頁看完</h2>
+    <div class="callout">
+      <p><b>目前最佳：</b>四級 Macro F1 交叉驗證 <span class="num">0.536</span>、113 年 <span class="num">0.534–0.537</span>；極高風險 Recall <span class="num">0.686</span>（照比例分級）或 <span class="num">0.78–0.88</span>（用老師的懲罰表決策）。目標分別為 0.65、0.70。</p>
+      <p><b>上限估計：</b>就算完全知道每個路口的真實風險，事故的隨機性讓四級 Macro F1 大約只能到 <span class="num">0.52–0.56</span>（分析 3），目前已在這個範圍內。</p>
+      <p><b>路線規劃：</b>只多花約 5% 時間，沿途經過的實際事故（模型沒看過的 113 年）就少約 <span class="num">22%</span>；平台雛形已可操作。</p>
+    </div>
+    <ol class="flow">
+      <li><b>換模型、調參、圖神經網路</b>：都只進步一點點（約 0.52）。</li>
+      <li><b>找原因</b>：不用模型、直接猜「跟去年同一級」就有 <span class="num">0.4847</span>；路口等級每年變動大，「中風險」其實就是當年剛好 1 件事故。</li>
+      <li><b>改預測方式與補新資訊</b>：依風險分數排序後「照比例分級」、加入路網位置與周邊設施，四級提升到 <span class="num">0.5346</span>。</li>
+      <li><b>修正標籤</b>：發現原標籤「平分三等份」讓同樣事故數在不同年份被標成不同等級；改成固定事故數分級後，Macro F1 維持 <span class="num">0.534</span>，極高風險 Recall 從 0.64 提升到 <span class="num">0.686</span>。</li>
+      <li><b>依老師建議再做（實驗 15–19）</b>：事故次數模型、兩階段模型、序位分類、經驗貝氏、新評估指標都試過，<b>Macro F1 都在 0.53 左右，差距不到 0.005</b>，印證瓶頸在資料隨機性。真正有差的是「怎麼做決定」：用老師的誤判懲罰表決策，極高風險 Recall 可到 <span class="num">0.78–0.88</span>，極高被判成低或中只剩約 2%。</li>
+      <li><b>暴露量替代指標（實驗 20）</b>：用汽車、行人、自行車等全車種事故代表人車多寡，有小幅、一致的幫助；同時發現 112 年資料異常。</li>
+      <li><b>挖掘事故紀錄細節（實驗 22、23）</b>：加入周圍 150–300 公尺的事故密度等特徵，與全車種事故合併後，XGBoost Poisson 的 CV 從 0.529 升到 <span class="num">0.536</span>（目前 CV 最高），事故數預測誤差 1.33 → 1.23。</li>
+      <li><b>上限模擬（分析 3）</b>：讓事故依模型預測的風險隨機發生，四級 Macro F1 只有 0.52–0.56，確認分數上不去主要是資料隨機性。</li>
+      <li><b>查出 112 年資料問題（分析 4、實驗 24）</b>：<b>不是資料缺漏，是資料處理程式分組事故的方式出錯</b>，112 年少算約 1,800 件機車事故、9% 路口等級錯誤。原始資料保留不動，修正版另外重跑實驗 15–23 與路線評估（實驗 24、25）：<b>每個實驗的結論都不變</b>，CV 全部上升約 0.006，113 年極高風險 Recall 都上升約 0.02。</li>
+      <li><b>依老師的研究框架做完一輪</b>：資料品質稽核（分析 2）、路口＋路段風險、風險導向路線規劃、用 500 組起訖點做決策層面評估，以及可操作的平台雛形（見「從風險預測到路線規劃」）。</li>
+      <li><b>想請老師確認</b>：懲罰表的方向、交通暴露量資料來源、平台採用哪種決策方式、是否改用修正後的資料、路線規劃的假設（見最後一節）。</li>
+    </ol>
+
+    <h3>各方法在 113 年測試的四級 Macro F1</h3>
+    <div class="tblwrap">
+    <svg class="chart" viewBox="0 0 720 407" width="100%" role="img" aria-label="各方法四級 Macro F1 長條圖，橫軸從 0.40 到 0.70，並標出上限估計 0.52 到 0.56">
+      <!-- 比例尺：x = 220 + (值-0.40)/0.30*460，0.40→220，0.70→680 -->
+      <rect x="404" y="20" width="61.3" height="353" fill="var(--warn-soft)"/>
+      <g stroke="var(--line)" stroke-width="1">
+        <line x1="220" y1="20" x2="220" y2="373"/><line x1="296.7" y1="20" x2="296.7" y2="373"/>
+        <line x1="373.3" y1="20" x2="373.3" y2="373"/><line x1="450" y1="20" x2="450" y2="373"/>
+        <line x1="526.7" y1="20" x2="526.7" y2="373"/><line x1="603.3" y1="20" x2="603.3" y2="373"/>
+        <line x1="680" y1="20" x2="680" y2="373"/>
+      </g>
+      <g class="ax" text-anchor="middle">
+        <text x="220" y="391">0.40</text><text x="296.7" y="391">0.45</text><text x="373.3" y="391">0.50</text>
+        <text x="450" y="391">0.55</text><text x="526.7" y="391">0.60</text><text x="603.3" y="391">0.65</text><text x="680" y="391">0.70</text>
+      </g>
+      <text x="434.7" y="12" text-anchor="middle" style="fill:var(--warn);font-size:12px">上限估計 0.52–0.56</text>
+      <line x1="603.3" y1="14" x2="603.3" y2="373" stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="603.3" y="12" text-anchor="middle" style="fill:var(--bad);font-size:12px">目標 0.65</text>
+      <g>
+        <text x="210" y="45" text-anchor="end">基準線（猜跟去年一樣）</text>
+        <rect x="220" y="31" width="129.9" height="20" rx="3" fill="var(--muted)"/><text class="v" x="355" y="46">0.4847</text>
+        <text x="210" y="82" text-anchor="end">Random Forest（實驗0）</text>
+        <rect x="220" y="68" width="179.5" height="20" rx="3" fill="var(--accent)"/><text class="v" x="405" y="83">0.5171</text>
+        <text x="210" y="119" text-anchor="end">Logistic Regression</text>
+        <rect x="220" y="105" width="186.3" height="20" rx="3" fill="var(--accent)"/><text class="v" x="412" y="120">0.5215</text>
+        <text x="210" y="156" text-anchor="end">GraphSAGE（GNN）</text>
+        <rect x="220" y="142" width="189.2" height="20" rx="3" fill="var(--accent)"/><text class="v" x="415" y="157">0.5234</text>
+        <text x="210" y="193" text-anchor="end">RF＋路網＋周邊設施</text>
+        <rect x="220" y="179" width="190.1" height="20" rx="3" fill="var(--accent)"/><text class="v" x="416" y="194">0.5240</text>
+        <text x="210" y="230" text-anchor="end">事故率模型（實驗9）</text>
+        <rect x="220" y="216" width="202.6" height="20" rx="3" fill="var(--good)"/><text class="v" x="428" y="231">0.5321</text>
+        <text x="210" y="267" text-anchor="end">事故率＋路網＋設施（實驗11）</text>
+        <rect x="220" y="253" width="206.4" height="20" rx="3" fill="var(--good)"/><text class="v" x="432" y="268">0.5346</text>
+        <text x="210" y="304" text-anchor="end">＋固定事故數分級（實驗14）</text>
+        <rect x="220" y="290" width="205.8" height="20" rx="3" fill="var(--good)"/><text class="v" x="432" y="305">0.5342（極高 Recall 0.686）</text>
+        <text x="210" y="341" text-anchor="end">XGB-Poisson＋新特徵（實驗23）</text>
+        <rect x="220" y="327" width="205.5" height="20" rx="3" fill="var(--good)"/><text class="v" x="432" y="342">0.5340（CV 最高 0.5358）</text>
+      </g>
+    </svg>
+    </div>
+    <p class="sub" style="font-size:.86rem">橫軸從 0.40 開始，放大差異。黃色區域是分析 3 估計的上限範圍。三級分類（0.6702）屬不同題目，未列入此圖。</p>
+  </section>
+
+  <!-- 1 預測什麼 -->
+  <section>
+    <div class="eyebrow">背景</div>
+    <h2>我們在預測什麼</h2>
+    <h3>資料</h3>
+    <p>臺北市 109–113 年 A1、A2 類交通事故（政府資料開放平臺 #130110）。只要事故中任一當事人是機車就納入，共 <span class="num">104,810</span> 件。以 BallTree 將每件事故歸到 100 公尺內最近的路口，只保留 3 條以上道路交會的真正路口，共 <span class="num">10,393</span> 個路口。</p>
+    <h3>預測目標（標籤）</h3>
+    <p>每個路口<b>下一年度</b>的風險等級。<b>目前採用固定事故數分級</b>（實驗 14）：</p>
+    <div class="levels">
+      <span class="lv"><i style="background:var(--r0)"></i>低：0 件</span>
+      <span class="lv"><i style="background:var(--r1)"></i>中：1 件</span>
+      <span class="lv"><i style="background:var(--r2)"></i>高：2–3 件</span>
+      <span class="lv"><i style="background:var(--r3)"></i>極高：4 件以上或有死亡事故</span>
+    </div>
+    <p>原定義是：零事故為低風險；有事故的路口依危險分數 <span class="num">0.7×z(事故數)+0.3×z(死亡比例)</span> 平分成三等份。實驗 0–13 使用原定義；兩者在 110、112、113 年完全相同，只有 111 年（及 109 年）不同。平台介面依老師建議顯示三級提醒（低／注意／危險，中＋高合併為注意）。</p>
+    <h3>時間切分：用過去預測未來，避免偷看答案</h3>
+    <div class="tblwrap"><table>
+      <tr><th>用途</th><th>特徵（模型看的資料）</th><th>標籤（答案）</th><th class="r">路口數</th></tr>
+      <tr><td>訓練窗 1</td><td>109 年</td><td>110 年</td><td class="r">10,393</td></tr>
+      <tr><td>訓練窗 2</td><td>109–110 年</td><td>111 年</td><td class="r">10,393</td></tr>
+      <tr><td>訓練窗 3</td><td>109–111 年</td><td>112 年</td><td class="r">10,393</td></tr>
+      <tr class="hl"><td>測試</td><td>110–112 年</td><td>113 年</td><td class="r">10,393</td></tr>
+    </table></div>
+    <p>113 年測試各等級路口數：低 <span class="num">4,732</span>、中 <span class="num">2,026</span>、高 <span class="num">1,920</span>、極高 <span class="num">1,715</span>。114 年資料的當事人序號全為 1、無法辨識多車事故，因此不使用。</p>
+    <h3>特徵（29 → 44 → 64 個）</h3>
+    <div class="tblwrap"><table>
+      <tr><th>組別</th><th class="r">數量</th><th>內容</th><th>加入</th></tr>
+      <tr><td>原始特徵</td><td class="r">29</td><td>歷史事故（事故數、年均事故率、趨勢）、嚴重度（死亡比例、受傷人數、前一年等級）、情境比例（尖峰、夜間、週末、雨天、濕滑、昏暗）、路口幾何（道路等級、車道數、路段長度、岔路數、號誌）</td><td>實驗 0</td></tr>
+      <tr><td>路網位置</td><td class="r">6</td><td>連接數、2／3 步內可達路口數、PageRank、介數中心性</td><td>實驗 6、10</td></tr>
+      <tr><td>周邊設施</td><td class="r">9</td><td>附近捷運、公車站、學校、市場、醫療、商店、餐飲、停車場（OSM）</td><td>實驗 10</td></tr>
+      <tr><td>全車種事故</td><td class="r">5</td><td>汽車、大型車、行人、自行車與全部事故的年均數（交通暴露量的替代指標）</td><td>實驗 20</td></tr>
+      <tr><td>事故紀錄細節</td><td class="r">15</td><td>近期性、事故位置與碰撞型態、周圍 150／300 公尺事故密度</td><td>實驗 22</td></tr>
+    </table></div>
+    <p>全部只來自答案年份之前，不會偷看答案。</p>
+    <h3>怎麼評分</h3>
+    <ul class="q">
+      <li><b>Macro F1</b>：四個等級各算一個 F1 再平均，每個等級權重相同。目標 0.65。</li>
+      <li><b>極高風險 Recall</b>：真正的極高風險路口中，模型抓到幾成。目標 0.70，對安全預警最重要。</li>
+      <li><b>選模型與參數只用交叉驗證</b>（以 110 年預測 111 年、以 110–111 年預測 112 年），<b>不看 113 年</b>。113 年成績只用來報告，取 3 個隨機種子平均。</li>
+      <li><b>基準線</b>：完全不用模型，直接猜「這個路口今年跟去年同一級」。用來判斷模型到底比最簡單的方法好多少。</li>
+      <li><b>依老師建議新增（實驗 19）</b>：誤判成本（老師的懲罰表）、極高風險被低估率、Top-K Recall（風險最高的 10%／20% 路口抓到多少極高風險路口）、事故數預測誤差（Poisson deviance）。</li>
+      <li><b>路線層面（研究框架第 6 步）</b>：用模型規劃的路線，在多花相同時間下，沿途 113 年實際事故少多少。</li>
+    </ul>
+  </section>
+
+  <!-- 2 模型說明 -->
+  <section>
+    <div class="eyebrow">背景</div>
+    <h2>用到的模型</h2>
+    <h3>傳統機器學習（主要比較對象）</h3>
+    <div class="grid">
+      <div class="card"><b>Random Forest 隨機森林<span class="tag main">平台基準版本</span></b>很多棵決策樹，各自用隨機抽樣的資料和特徵訓練，最後投票。<div class="why">選它：穩定、不易過度擬合，可用 SHAP 解釋。</div></div>
+      <div class="card"><b>Extra Trees 極限隨機樹</b>和隨機森林類似，但切分點也隨機選，更不容易背資料。<div class="why">選它：當作隨機森林的對照。</div></div>
+      <div class="card"><b>XGBoost 梯度提升樹</b>一棵接一棵訓練，每棵樹專門修正前面的錯誤。<div class="why">選它：表格資料常見的強模型。</div></div>
+      <div class="card"><b>Logistic Regression 邏輯迴歸</b>把特徵加權相加後換成機率，是最簡單的線性模型。<div class="why">選它：當作基礎對照，確認複雜模型有沒有帶來進步。</div></div>
+    </div>
+    <h3>圖神經網路（實驗 4、5）</h3>
+    <div class="grid">
+      <div class="card"><b>GraphSAGE</b>把路網當成一張圖，每個路口結合「自己的特徵」和「相鄰路口特徵的平均」。<div class="why">想驗證：事故會不會受鄰近路口影響。</div></div>
+      <div class="card"><b>GCN</b>另一種圖神經網路，把自己和鄰居一起做加權平均。<div class="why">當作 GraphSAGE 的對照。</div></div>
+      <div class="card"><b>MLP<span class="tag ctrl">控制組</span></b>同樣的神經網路，但完全不看鄰居。<div class="why">如果 GNN 沒贏它，表示「看鄰居」沒有用。</div></div>
+      <div class="card"><b>GraphSAGE 隨機圖<span class="tag ctrl">控制組</span></b>把路口之間的連接隨機打亂，再跑 GraphSAGE。<div class="why">如果 GNN 沒贏它，表示真正的路網結構沒有用。</div></div>
+    </div>
+    <h3>事故率模型（實驗 9、11、14）</h3>
+    <div class="grid">
+      <div class="card"><b>Poisson 迴歸（HGB-Poisson、RF-Poisson）</b>不直接猜等級，而是預測「這個路口一年會發生幾件事故」，適合預測次數型資料。<div class="why">選它：交通安全領域常用這種方式估計事故率，再依數值切成等級。</div></div>
+      <div class="card"><b>照比例分級</b>把模型給的風險分數由低到高排序，依訓練資料各等級的比例切成四級（例如最低 45% 為低風險）。<div class="why">原本「選機率最高的等級」會讓中風險判得太少；照比例分級讓四個等級的數量合理。</div></div>
+    </div>
+    <h3>依老師建議新增（實驗 15–19）</h3>
+    <div class="grid">
+      <div class="card"><b>XGBoost Poisson、Negative Binomial</b>同樣預測「一年幾件事故」。NB 允許事故數的變異比 Poisson 假設的更大（實際資料變異數約為平均的 4 倍）。<div class="why">老師建議一：事故數是計數資料。</div></div>
+      <div class="card"><b>兩階段模型</b>第一階段判斷「明年會不會有事故」，第二階段在有事故的路口預測幾件，再分中／高／極高。<div class="why">老師建議二。</div></div>
+      <div class="card"><b>序位分類</b>利用「低&lt;中&lt;高&lt;極高」的順序，訓練 3 個是非題：比低高嗎？比中高嗎？比高高嗎？<div class="why">老師建議三：等級有順序。</div></div>
+      <div class="card"><b>最小誤判成本</b>依老師的懲罰表（極高判成低罰 10、判成高罰 3…），選期望懲罰最小的等級。<div class="why">老師建議三：低估比高估嚴重。</div></div>
+      <div class="card"><b>經驗貝氏（EB）</b>「同類路口的平均」和「這個路口自己的歷史」加權平均；資料越多越相信自己的紀錄。<div class="why">老師建議五：交通安全領域的標準做法。</div></div>
+    </div>
+    <h3>路線規劃（研究框架第 4–7 步）</h3>
+    <div class="grid">
+      <div class="card"><b>路段風險模型</b>離路口超過 100 公尺的事故配對到路段，用 XGBoost Poisson 預測每條路段明年的事故數。<div class="why">路線不只經過路口，也經過路段。</div></div>
+      <div class="card"><b>風險導向路線（Dijkstra 最短路徑）</b>成本＝騎乘時間＋λ×沿途期望事故，λ 由使用者在「最快」與「最安全」之間調整。<div class="why">老師的框架：時間與風險取捨、多出入口選擇。</div></div>
+      <div class="card"><b>SHAP 解釋</b>計算每個特徵把某路口的預測推高或拉低多少，列出主要原因。<div class="why">老師的框架：可解釋的平台。</div></div>
+    </div>
+  </section>
+
+  <!-- 3 實驗脈絡 -->
+  <section>
+    <div class="eyebrow">實驗脈絡（依邏輯順序）</div>
+    <h2>每一步為什麼做、結果是什麼</h2>
+
+    <div class="step"><div class="n">1</div><div>
+      <h3 style="margin-top:0">先建立基準：比較 4 個傳統模型並調參（實驗 0）</h3>
+      <div class="meta"><span><span class="lbl">資料</span> 29 個特徵、3 個訓練窗</span><span><span class="lbl">模型</span> RF、ET、XGBoost、LR</span></div>
+      <p><b>為什麼：</b>先知道一般機器學習能做到多少，作為後續比較的起點。</p>
+      <p><b>做法：</b>先比較 7 種處理類別不平衡的方法（不處理、balanced 權重、3 組自訂權重、隨機過採樣、SMOTE-NC），再用隨機搜尋調參（每個模型最多 8 組；LR 參數少，為 4 組），都用交叉驗證選。</p>
+      <div class="tblwrap"><table>
+        <tr><th>模型</th><th>不平衡處理</th><th class="r">CV 調參前</th><th class="r">CV 調參後</th><th class="r">113 年</th><th class="r">中風險 Recall</th></tr>
+        <tr class="hl"><td>Random Forest</td><td>balanced</td><td class="r">0.5049</td><td class="r">0.5061</td><td class="r">0.5171</td><td class="r">0.189</td></tr>
+        <tr><td>Extra Trees</td><td>balanced</td><td class="r">0.4976</td><td class="r">0.5038</td><td class="r">0.5171</td><td class="r">0.174</td></tr>
+        <tr><td>XGBoost</td><td>隨機過採樣</td><td class="r">0.4656</td><td class="r">0.4689</td><td class="r">0.5120</td><td class="r">0.166</td></tr>
+        <tr><td>Logistic Regression</td><td>隨機過採樣</td><td class="r">0.4045</td><td class="r">0.4044</td><td class="r">0.5215</td><td class="r">0.273</td></tr>
+      </table></div>
+      <p>RF 選定參數：700 棵樹、最大深度 12、葉節點至少 3 筆。加上決策調整倍數後，113 年 Macro F1 <span class="num">0.5116</span>、極高風險 Recall <span class="num">0.6402</span>（交叉驗證 <span class="num">0.7266</span>）。</p>
+      <div class="callout"><p><b>結論：</b>RF 交叉驗證最好，暫定使用。調參只進步 0–0.006；不平衡處理的影響較大（RF 不處理 0.4765 → balanced 0.5049）。中風險最難辨識。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">2</div><div>
+      <h3>換更強的模型：圖神經網路（實驗 4、5）</h3>
+      <div class="meta"><span><span class="lbl">資料</span> 29 個特徵＋臺北市路網（10,393 個路口、16,491 條連接）</span><span><span class="lbl">模型</span> GraphSAGE、GCN、2 個控制組</span></div>
+      <p><b>為什麼：</b>相鄰路口的交通狀況相關，讓模型「看到鄰居」也許能更準。</p>
+      <p><b>做法：</b>隱藏層 64、2 層、訓練 100 輪；加入兩個控制組，確認進步真的來自路網。實驗 5 再用交叉驗證調整 GNN 參數。</p>
+      <div class="tblwrap"><table>
+        <tr><th>模型</th><th class="r">113 年（原參數）</th><th class="r">113 年（調參後）</th></tr>
+        <tr><td>GraphSAGE</td><td class="r">0.5234</td><td class="r">0.5168</td></tr>
+        <tr><td>MLP（不看鄰居）</td><td class="r">0.5138</td><td class="r">0.5045</td></tr>
+        <tr><td>GraphSAGE 隨機圖</td><td class="r">0.5064</td><td class="r">0.4966</td></tr>
+        <tr><td>GCN</td><td class="r">0.4767</td><td class="r">0.4757</td></tr>
+      </table></div>
+      <div class="callout"><p><b>結論：</b>GraphSAGE 只比控制組多 0.01–0.02，看不出路網鄰居有明顯幫助。調參後交叉驗證進步（GraphSAGE 0.4685→0.4966），但 113 年沒有進步。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">3</div><div>
+      <h3>讓答案更穩定：兩年標籤（實驗 3、8）</h3>
+      <div class="meta"><span><span class="lbl">資料</span> 答案改為「未來兩年」的事故；訓練 20,786 筆</span><span><span class="lbl">模型</span> 4 個傳統模型＋4 個 GNN</span></div>
+      <p><b>為什麼：</b>一年的事故數很少、變動大，合併兩年可能讓答案比較穩定。</p>
+      <p><b>做法：</b>實驗 3 考「112＋113 兩年」的答案，RF 得 <span class="num">0.5620</span>；但考卷不同（零事故比例 45.5%→33.8%），不能直接比較。所以實驗 8 讓兩年模型<b>考同一份 113 年單年答案</b>，公平比較。</p>
+      <div class="tblwrap"><table>
+        <tr><th>模型</th><th class="r">單年訓練</th><th class="r">兩年訓練</th><th class="r">差</th></tr>
+        <tr><td>Random Forest</td><td class="r">0.5171</td><td class="r">0.5100</td><td class="r neg">−0.0071</td></tr>
+        <tr><td>Extra Trees</td><td class="r">0.5171</td><td class="r">0.5048</td><td class="r neg">−0.0123</td></tr>
+        <tr><td>XGBoost</td><td class="r">0.5120</td><td class="r">0.5083</td><td class="r neg">−0.0037</td></tr>
+        <tr><td>Logistic Regression</td><td class="r">0.5215</td><td class="r">0.5268</td><td class="r pos">+0.0053</td></tr>
+        <tr><td>GraphSAGE</td><td class="r">0.5234</td><td class="r">0.5347</td><td class="r pos">+0.0113</td></tr>
+        <tr><td>MLP（控制組）</td><td class="r">0.5138</td><td class="r">0.5248</td><td class="r pos">+0.0111</td></tr>
+        <tr><td>GraphSAGE 隨機圖（控制組）</td><td class="r">0.5064</td><td class="r">0.5208</td><td class="r pos">+0.0144</td></tr>
+        <tr><td>GCN</td><td class="r">0.4767</td><td class="r">0.4942</td><td class="r pos">+0.0175</td></tr>
+      </table></div>
+      <div class="callout"><p><b>結論：</b>差距都在 ±0.02 內、方向不一致，兩年標籤沒有明顯幫助，維持單年。先前的 0.56 是考卷變簡單造成的。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">4</div><div>
+      <h3>找原因：為什麼怎麼做都只進步一點點（診斷分析）</h3>
+      <p><b>為什麼：</b>前三步都只差 0.01–0.02，懷疑問題不在模型，所以直接分析資料本身。</p>
+      <div class="tblwrap"><table>
+        <tr><th>分析</th><th>結果</th></tr>
+        <tr><td>不用模型，直接猜「跟去年同一級」</td><td>Macro F1 <span class="num">0.4847</span>，模型只多約 0.03</td></tr>
+        <tr><td>路口今年跟去年同一級的比例</td><td>只有 <span class="num">55%</span></td></tr>
+        <tr><td>去年中風險的路口，今年變成</td><td>低 40.1%、中 27.5%、高 22.7%、極高 9.7%</td></tr>
+        <tr><td>各等級在 113 年的事故數</td><td>低 0 件、<b>中全部剛好 1 件</b>、高 2–3 件、極高多為 4 件以上</td></tr>
+        <tr><td>過去平均每年約 2 件事故的 416 個路口，隔年</td><td>0 件到 7 件都有</td></tr>
+      </table></div>
+      <div class="callout warn"><p><b>結論：</b>中、高風險的差別就是 1 件和 2 件事故，運氣成分很大，這是分數上不去的主因。換更強的模型解決不了，要從「預測方式」或「新資訊」下手。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">5</div><div>
+      <h3>改變預測方式（實驗 9）</h3>
+      <div class="meta"><span><span class="lbl">資料</span> 29 個特徵；事故件數由原始事故檔重算（與低風險定義 100% 一致）</span><span><span class="lbl">模型</span> RF 分類器、HGB-Poisson、RF-Poisson</span></div>
+      <p><b>為什麼：</b>既然單年等級很隨機，試兩種改法：A. 先預測「每年事故件數」再切成等級；B. 減少等級數。</p>
+      <div class="tblwrap"><table>
+        <tr><th>做法</th><th class="r">基準線</th><th class="r">模型</th></tr>
+        <tr><td>四級，直接分類（RF）</td><td class="r">0.4847</td><td class="r">0.5171</td></tr>
+        <tr class="hl"><td>四級，先預測事故率再分級（HGB-Poisson）</td><td class="r">0.4847</td><td class="r">0.5321</td></tr>
+        <tr><td>三級（中、高合併）</td><td class="r">0.6190</td><td class="r">0.6702</td></tr>
+        <tr><td>二分類：是否極高風險（F1 ／ AUC）</td><td class="r">0.5906</td><td class="r">0.6531 ／ 0.918</td></tr>
+      </table></div>
+      <p>另外比較「挑出的前 10% 危險路口中，隔年真的是極高風險的比例」：歷史平均事故率 76.6%、RF 76.5%、Poisson 76.4%，幾乎相同。</p>
+      <div class="callout good"><p><b>結論：</b>先預測事故率再分級，四級提升到 0.5321。改成三級可達 0.67，但基準線也升到 0.62，主要是題目變簡單。挑最危險路口時，模型和「看歷史平均」差不多，表示還需要新的資訊。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">6</div><div>
+      <h3>補新資訊：路網位置與周邊設施（實驗 6、10）</h3>
+      <div class="meta"><span><span class="lbl">模型</span> 4 個傳統模型，參數沿用實驗 0，不重新調整</span></div>
+      <p><b>為什麼：</b>模型目前主要靠歷史事故判斷，需要它原本不知道的資訊。資料中沒有車流量，所以用路網位置和周邊設施代替「這裡人車多不多」。</p>
+      <div class="tblwrap"><table>
+        <tr><th>新特徵</th><th>內容</th><th>來源</th></tr>
+        <tr><td>路網位置（6 個）</td><td>連接數、2 步與 3 步內可到達的路口數、PageRank、介數中心性等</td><td>OSM 路網</td></tr>
+        <tr><td>周邊設施（9 個）</td><td>附近的捷運、公車站、學校、市場、醫療院所、商店、餐飲、停車場數量與總數</td><td>OSM 設施點 23,426 個</td></tr>
+      </table></div>
+      <div class="tblwrap"><table>
+        <tr><th>模型</th><th class="r">CV＋路網</th><th class="r">CV＋設施</th><th class="r">CV＋兩者</th><th class="r">113 年 原 → ＋兩者</th></tr>
+        <tr class="hl"><td>Random Forest</td><td class="r pos">+0.0023</td><td class="r pos">+0.0045</td><td class="r pos">+0.0055</td><td class="r">0.5171 → 0.5240</td></tr>
+        <tr><td>Extra Trees</td><td class="r pos">+0.0022</td><td class="r pos">+0.0022</td><td class="r pos">+0.0038</td><td class="r">0.5171 → 0.5188</td></tr>
+        <tr><td>XGBoost</td><td class="r pos">+0.0035</td><td class="r pos">+0.0096</td><td class="r pos">+0.0100</td><td class="r">0.5120 → 0.5183</td></tr>
+        <tr><td>Logistic Regression</td><td class="r pos">+0.0038</td><td class="r pos">+0.0047</td><td class="r pos">+0.0068</td><td class="r">0.5215 → 0.5233</td></tr>
+      </table></div>
+      <div class="callout good"><p><b>結論：</b>兩組新特徵讓 4 個模型都一致小幅進步，一起加最好（RF 達 0.5240）。實驗 6 另試的「鄰居路口事故」特徵沒有幫助，不採用。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">7</div><div>
+      <h3>合併最好的做法：事故率模型＋新特徵＋照比例分級（實驗 11）</h3>
+      <div class="meta"><span><span class="lbl">資料</span> 原特徵（29）與＋路網＋周邊設施（44）</span><span><span class="lbl">模型</span> RF 分類器、HGB-Poisson</span></div>
+      <p><b>為什麼：</b>實驗 9（事故率模型）和實驗 10（新特徵）各自有進步，還沒合起來；另外想知道分數要怎麼切成四級最好。</p>
+      <p><b>做法：</b>把模型輸出變成風險分數，比較三種分級方式：① 選機率最高的等級（原本做法）② 照訓練資料各級比例分級 ③ 用交叉驗證找最佳比例。</p>
+      <div class="tblwrap"><table>
+        <tr><th>模型</th><th>特徵</th><th class="r">① 原本做法</th><th class="r">② 照比例</th><th class="r">③ 交叉驗證選</th></tr>
+        <tr><td>RF</td><td>原特徵</td><td class="r">0.5171</td><td class="r">0.5312</td><td class="r">0.5318</td></tr>
+        <tr><td>RF</td><td>＋路網＋設施</td><td class="r">0.5240</td><td class="r">0.5320</td><td class="r">0.5340</td></tr>
+        <tr><td>HGB-Poisson</td><td>原特徵</td><td class="r">—</td><td class="r">0.5320</td><td class="r">0.5302</td></tr>
+        <tr class="hl"><td>HGB-Poisson</td><td>＋路網＋設施</td><td class="r">—</td><td class="r">0.5346</td><td class="r">0.5311</td></tr>
+      </table></div>
+      <div class="callout good"><p><b>結論：</b>四級提升到 0.5346。<b>進步主要來自分級方式，不是模型本身</b>：同一個 RF 只改成照比例分級，就從 0.5171 升到 0.5312，因為原本做法讓中風險判得太少（中風險 Recall 0.19→0.36）。用交叉驗證選比例沒有更好，還會讓極高風險 Recall 降到 0.55，不建議。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">8</div><div>
+      <h3>再補其他資料：里人口、108 年資料（實驗 12、13）<span class="tag no">不採用</span></h3>
+      <p><b>為什麼：</b>人多的地方用路人多；108 年資料可以多一個訓練窗。</p>
+      <div class="tblwrap"><table>
+        <tr><th>嘗試</th><th>資料</th><th>結果</th></tr>
+        <tr><td>里人口（實驗 12）</td><td>各里人口密度、0–14 歲與 65 歲以上比例（民政局各里人口＋村里界，456 個里）</td><td>單獨加有小幅幫助；加在路網＋設施之上，交叉驗證沒有一致進步（與周邊設施資訊重疊）</td></tr>
+        <tr><td>108 年資料（實驗 13）</td><td>多一個訓練窗（108→109）；108 年缺光線、路面狀況欄位</td><td>113 年看似進步，但交叉驗證一半變差；在最佳流程上沒有幫助（0.5346→0.5328）。進步原因是 109 年中風險比例特別高，效果等同照比例分級</td></tr>
+      </table></div>
+      <p class="sub" style="font-size:.9rem">另查過速限（多數路口速限由道路類型決定，與既有特徵重複）與交通流量調查（只涵蓋約 219 個大路口、2%），評估後不做成特徵。</p>
+    </div></div>
+
+    <div class="step"><div class="n">9</div><div>
+      <h3>修正標籤：固定事故數分級（標籤分析、實驗 14）<span class="tag yes">已採用</span></h3>
+      <p><b>為什麼：</b>實驗 13 意外發現，各年「中風險」比例在 18% 與 30% 之間跳動，於是逐年檢查標籤。</p>
+      <h3 style="margin-top:12px">發現一：0.7 ／ 0.3 權重實際上不影響標籤</h3>
+      <p>113 年有事故的 5,661 個路口中，只有 41 個（0.7%）有死亡事故，其他路口排名只看事故數。試過 0 到 1 共 11 種權重：</p>
+      <div class="tblwrap"><table>
+        <tr><th>事故數權重</th><th class="r">113 年等級改變的路口數</th><th>說明</th></tr>
+        <tr><td>0（只看死亡）</td><td class="r">3,594</td><td>等級失效：中風險 54%、高風險 0%</td></tr>
+        <tr class="hl"><td>0.1 到 0.9</td><td class="r">0</td><td>標籤完全相同（4 個年份都驗證）</td></tr>
+        <tr><td>1（只看事故數）</td><td class="r">19</td><td>幾乎相同</td></tr>
+      </table></div>
+      <h3>發現二：「平分三等份」讓每年標準不一致</h3>
+      <p>有事故的路口約 1/3 剛好只有 1 件事故。三等份的切點在 110、112、113 年剛好落在「1 件」之後；但在 109、111 年落在「2 件」那群裡，部分 2 件的路口被標成中風險。</p>
+      <div class="tblwrap"><table>
+        <tr><th>年份</th><th class="r">中風險比例</th><th>原標籤 vs 固定條件</th></tr>
+        <tr><td>110、112、113</td><td class="r">18–19%</td><td>100% 相同</td></tr>
+        <tr><td>111</td><td class="r">30%</td><td>83.3% 相同（1,736 個路口不同）</td></tr>
+      </table></div>
+      <h3>實驗 14：改用固定事故數分級</h3>
+      <div class="levels">
+        <span class="lv"><i style="background:var(--r0)"></i>低：0 件</span>
+        <span class="lv"><i style="background:var(--r1)"></i>中：1 件</span>
+        <span class="lv"><i style="background:var(--r2)"></i>高：2–3 件</span>
+        <span class="lv"><i style="background:var(--r3)"></i>極高：4 件以上或有死亡事故</span>
+      </div>
+      <p>這就是 110、112、113 年原本實際使用的分界，統一套用到每一年。只修正 111 年的訓練答案（與用到它的「前一年度等級」特徵）；<b>113 年測試答案完全不變</b>，成績可直接比較。</p>
+      <div class="tblwrap"><table>
+        <tr><th>方法（＋路網＋周邊設施）</th><th class="r">原標籤</th><th class="r">固定分級</th><th class="r">極高 Recall 原 → 固定</th></tr>
+        <tr><td>RF，原本做法</td><td class="r">0.5240</td><td class="r">0.5293</td><td class="r">0.648 → 0.664</td></tr>
+        <tr class="best"><td>RF，照比例分級</td><td class="r">0.5320</td><td class="r">0.5342</td><td class="r">0.643 → 0.686</td></tr>
+        <tr class="best"><td>HGB-Poisson，照比例分級</td><td class="r">0.5346</td><td class="r">0.5342</td><td class="r">0.645 → 0.684</td></tr>
+      </table></div>
+      <p>只用原特徵時，RF 原本做法從 0.5171 提升到 0.5292（+0.012）。</p>
+      <div class="callout good"><p><b>結論：</b>Macro F1 維持最佳水準（0.534），<b>極高風險 Recall 從約 0.64 提升到約 0.69</b>，接近 0.70 目標。定義簡單、每年一致，也容易向使用者說明（「中風險＝一年 1 件事故」）。</p></div>
+    </div></div>
+  </section>
+
+  <!-- 3b 老師建議 -->
+  <section>
+    <div class="eyebrow">依老師建議</div>
+    <h2>老師的六個建議：做了什麼、結果如何</h2>
+    <p><b>共同設定：</b>路網＋周邊設施 44 個特徵、固定事故數分級；<b>以交叉驗證為主</b>（110→111、110+111→112 兩折平均），113 年只附上（回應老師提醒 113 年已被多次檢視）。每個實驗都先確認對照組數字與前面實驗完全一致。</p>
+
+    <div class="step"><div class="n">10</div><div>
+      <h3>建議一：先預測事故次數（實驗 15）</h3>
+      <div class="tblwrap"><table>
+        <tr><th>模型</th><th class="r">CV F1</th><th class="r">113 F1</th><th class="r">113 極高 Recall</th><th class="r">次數預測誤差（CV）</th></tr>
+        <tr><td>直接用去年事故數（不用模型）</td><td class="r">0.4863</td><td class="r">0.4751</td><td class="r">0.615</td><td class="r">—</td></tr>
+        <tr><td>線性 Poisson 迴歸</td><td class="r">0.5080</td><td class="r">0.5170</td><td class="r">0.659</td><td class="r">1.458</td></tr>
+        <tr><td>線性 Negative Binomial 迴歸</td><td class="r">0.5093</td><td class="r">0.5206</td><td class="r">0.665</td><td class="r">1.460</td></tr>
+        <tr class="hl"><td>HGB-Poisson</td><td class="r">0.5312</td><td class="r">0.5342</td><td class="r">0.684</td><td class="r">1.439</td></tr>
+        <tr class="hl"><td>XGBoost Poisson</td><td class="r">0.5293</td><td class="r">0.5336</td><td class="r">0.686</td><td class="r"><b>1.328</b></td></tr>
+        <tr><td>RF 分類器（基準版本）照比例分級</td><td class="r">0.5304</td><td class="r">0.5342</td><td class="r">0.686</td><td class="r">—</td></tr>
+      </table></div>
+      <div class="callout"><p><b>結論：</b>樹模型的次數預測與 RF 一樣好（差距 ±0.002）；線性模型差約 0.02，表示關係非線性。NB 與 Poisson 幾乎相同：資料雖過度離散，但 NB 只改變不確定性，不改變路口排序。<b>XGBoost Poisson 預測「幾件」最準</b>，適合當路線規劃的連續風險分數。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">11</div><div>
+      <h3>建議二：兩階段模型＋死亡事故預警（實驗 16）</h3>
+      <div class="tblwrap"><table>
+        <tr><th>方法</th><th class="r">CV F1</th><th class="r">113 F1</th></tr>
+        <tr><td>一階段 HGB-Poisson（對照）</td><td class="r">0.5312</td><td class="r">0.5342</td></tr>
+        <tr><td>兩階段：P(有事故) × 有事故時的期望次數</td><td class="r">0.5304</td><td class="r">0.5347</td></tr>
+        <tr><td>兩階段：照流程圖分兩步切</td><td class="r">0.5269</td><td class="r">0.5344</td></tr>
+        <tr><td>RF 兩階段分類，照比例分級</td><td class="r">0.5281</td><td class="r">0.5331</td></tr>
+      </table></div>
+      <p>第一階段（有無事故）判得不錯（AUC 約 0.88）。死亡事故每年只有 35–47 個路口（約 0.4%）：專門的死亡預警模型，風險最高的 10% 路口只抓到 16–27% 的死亡路口，<b>反而不如直接用期望事故數排序（約 30–32%）</b>。</p>
+      <div class="callout"><p><b>結論：</b>兩階段與一階段幾乎相同，因為 Poisson 模型本身已隱含「有沒有」和「幾件」。死亡事故太少，目前無法可靠地單獨預測，建議以「期望事故數高」間接提示。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">12</div><div>
+      <h3>建議三：序位分類＋誤判懲罰表（實驗 17）</h3>
+      <p>老師的懲罰表（列＝真實、欄＝預測；圖上未標軸，依「低估比高估嚴重」解讀）：</p>
+      <div class="tblwrap"><table style="min-width:360px;max-width:460px">
+        <tr><th>真實＼預測</th><th class="r">低</th><th class="r">中</th><th class="r">高</th><th class="r">極高</th></tr>
+        <tr><td>低</td><td class="r">0</td><td class="r">1</td><td class="r">2</td><td class="r">3</td></tr>
+        <tr><td>中</td><td class="r">2</td><td class="r">0</td><td class="r">1</td><td class="r">2</td></tr>
+        <tr><td>高</td><td class="r">5</td><td class="r">3</td><td class="r">0</td><td class="r">1</td></tr>
+        <tr><td>極高</td><td class="r">10</td><td class="r">6</td><td class="r">3</td><td class="r">0</td></tr>
+      </table></div>
+      <div class="tblwrap"><table>
+        <tr><th>方法</th><th class="r">CV F1</th><th class="r">CV 極高 Recall</th><th class="r">CV 平均懲罰</th><th class="r">極高被判成低或中</th></tr>
+        <tr><td>HGB-Poisson 照比例分級（對照）</td><td class="r">0.5312</td><td class="r">0.674</td><td class="r">0.890</td><td class="r">8.0%</td></tr>
+        <tr class="hl"><td>序位分類（HGB）照比例分級</td><td class="r">0.5330</td><td class="r">0.680</td><td class="r">0.887</td><td class="r">8.0%</td></tr>
+        <tr class="best"><td>序位分類（HGB）＋最小誤判成本</td><td class="r">0.4576</td><td class="r"><b>0.879</b></td><td class="r"><b>0.816</b></td><td class="r"><b>1.5%</b></td></tr>
+        <tr><td>RF ＋最小誤判成本</td><td class="r">0.4149</td><td class="r">0.863</td><td class="r">0.875</td><td class="r">0.9%</td></tr>
+      </table></div>
+      <p>113 年：序位 HGB＋最小誤判成本的平均懲罰 0.796（照比例分級約 0.86）、極高 Recall 0.778、Macro F1 0.499。</p>
+      <div class="callout good"><p><b>結論：</b>序位分類＋照比例分級與目前最佳差不多。<b>用懲罰表做決策結果很不一樣</b>：平均懲罰最低、極高風險 Recall 升到約 0.8–0.9、幾乎不會把極高判成低或中；代價是 Macro F1 降到約 0.46–0.50（寧可高估）。這是目標不同的取捨，<b>平台警示用途較適合用懲罰表決策</b>。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">13</div><div>
+      <h3>建議四：交通暴露量（實驗 20：用全車種事故當替代指標）</h3>
+      <p><b>真正的流量資料目前拿不到：</b></p>
+      <ul class="q">
+        <li>臺北市交通流量調查：只有約 219 個主要路口（2%）、每站一年調查一天。</li>
+        <li>臺北市車輛偵測器（VD）：開放平台只有即時資料，沒有找到 110–112 年歷史檔；TDX 平台可能有，需申請帳號確認。</li>
+        <li>高速公路局有 VD 歷史資料，但只涵蓋國道。</li>
+      </ul>
+      <p><b>替代做法：</b>原始資料其實包含<b>所有事故</b>（汽車、大型車、行人、自行車），之前只留下有機車的事故。一個路口汽車、行人事故多，通常代表車流、人流也多。因此新增 5 個特徵（只用歷史年份）：全部事故、汽車事故、大型車事故、行人事故、自行車事故的年均件數。</p>
+      <div class="tblwrap"><table>
+        <tr><th>模型</th><th class="r">CV 原本 → 加暴露代理</th><th class="r">113 原本 → 加暴露代理</th></tr>
+        <tr><td>RF 原本做法</td><td class="r">0.5151 → 0.5220（+0.007）</td><td class="r">0.5293 → 0.5292</td></tr>
+        <tr><td>RF 照比例分級</td><td class="r">0.5304 → 0.5322（+0.002）</td><td class="r">0.5342 → 0.5351</td></tr>
+        <tr><td>HGB-Poisson 照比例分級</td><td class="r">0.5312 → 0.5313</td><td class="r">0.5342 → 0.5354</td></tr>
+        <tr><td>XGBoost Poisson 照比例分級</td><td class="r">0.5293 → 0.5324（+0.003）</td><td class="r">0.5336 → 0.5326</td></tr>
+        <tr><td>序位分類 照比例分級</td><td class="r">0.5330 → 0.5331</td><td class="r">0.5344 → 0.5339</td></tr>
+      </table></div>
+      <div class="callout"><p><b>結論：</b>小幅、方向一致的幫助：CV 全部持平或上升，誤判成本 10 個比較全部下降（−0.002～−0.012）；113 年差距在 ±0.001。進步小是因為全部事故數與機車事故數相關高達 0.987，大部分資訊原本就有。<b>要真正提高上限，仍需要真實的車流量資料。</b></p></div>
+      <p><b>實驗 21：真實車流量（免費公開資料）。</b>臺北市資料大平臺的 VD 即時檔是免費的，但<b>自 2024-11-14 起停止更新</b>，只能取得那天 16:46 的 5 分鐘車流量（含機車、大型車）。用 TDX 的 VD 位置對應後，排除快速道路，62% 的路口 300 公尺內有偵測器。結果：車流量與事故數相關只有 0.05（歷史事故率 0.73）；加入模型後，CV 5 個模型有 3 個下降、113 年有升有降，差距都在 ±0.003 內，<span class="tag no">不採用</span>。原因是只有 5 分鐘一個時間點，且最近的偵測器平均距離 161 公尺，常量到相鄰道路。TDX 有 2023-11 之後的整天車流量，但需要點數，尚未取得。</p>
+      <div class="callout warn"><p><b>意外發現的資料問題：</b>112 年原始檔有大量「車與車碰撞」卻只有 1 個當事人的事故（其他年份的 3.5–10 倍）。後來查出原因是<b>資料處理程式分組事故的方式出錯</b>，見「資料修正（分析 4、實驗 24）」。受影響的「非機車事故數」「機車事故比例」兩個欄位沒有使用。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">14</div><div>
+      <h3>建議五：經驗貝氏估計（實驗 18）</h3>
+      <p>做法：先只用道路、路網、周邊設施預測「這類路口一年平均幾件」μ，再與路口自己的歷史年均事故數加權：<span class="num">EB = w·μ + (1−w)·歷史年均</span>，資料年數越多，w 越小、越相信自己的紀錄。（實驗 7 是把收縮後的事故率當特徵，與此不同。）</p>
+      <div class="tblwrap"><table>
+        <tr><th>方法</th><th class="r">CV F1</th><th class="r">113 F1</th><th class="r">次數預測誤差（CV）</th></tr>
+        <tr><td>只用歷史年均（不收縮）</td><td class="r">0.5239</td><td class="r">0.5247</td><td class="r">2.725</td></tr>
+        <tr><td>只用道路／路網／設施</td><td class="r">0.4101–0.4731</td><td class="r">0.4073–0.4927</td><td class="r">1.71–2.43</td></tr>
+        <tr class="hl"><td>經驗貝氏（EB）</td><td class="r">0.5296–0.5299</td><td class="r">0.5303–0.5306</td><td class="r"><b>1.265–1.270</b></td></tr>
+        <tr><td>HGB-Poisson 全部特徵（對照）</td><td class="r">0.5312</td><td class="r">0.5342</td><td class="r">1.439</td></tr>
+      </table></div>
+      <div class="callout"><p><b>結論：</b>EB 分級只比最佳少約 0.001–0.004，但<b>公式簡單、容易解釋</b>，且交叉驗證中預測事故數最準。收縮確實有用（歷史年均 0.524 → EB 0.530）。只用道路特徵很差，代表<b>路口自己的事故紀錄是最重要的資訊</b>。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">15</div><div>
+      <h3>建議六＋標籤穩定性：新評估指標與轉移矩陣（實驗 19）</h3>
+      <p><b>轉移矩陣</b>（固定事故數分級，109→113 四年合計，全部 10,393 路口；列＝今年，欄＝明年）：</p>
+      <div class="tblwrap"><table style="min-width:420px">
+        <tr><th>今年＼明年</th><th class="r">低</th><th class="r">中</th><th class="r">高</th><th class="r">極高</th></tr>
+        <tr><td>低</td><td class="r"><b>73.1%</b></td><td class="r">17.5%</td><td class="r">7.8%</td><td class="r">1.7%</td></tr>
+        <tr><td>中</td><td class="r">42.7%</td><td class="r"><b>25.8%</b></td><td class="r">23.2%</td><td class="r">8.2%</td></tr>
+        <tr><td>高</td><td class="r">19.8%</td><td class="r">23.4%</td><td class="r"><b>34.5%</b></td><td class="r">22.4%</td></tr>
+        <tr><td>極高</td><td class="r">4.3%</td><td class="r">9.7%</td><td class="r">25.0%</td><td class="r"><b>61.0%</b></td></tr>
+      </table></div>
+      <p>每年維持同級的路口都約 55%。<b>中風險最不穩定：隔年只有 26% 還是中風險，43% 變成低風險</b>；高風險也只有 35% 維持。這說明中、高風險分數低主要來自資料本身的隨機性。</p>
+      <p><b>新指標總表</b>（CV 兩折平均）：</p>
+      <div class="tblwrap"><table>
+        <tr><th>方法</th><th class="r">Macro F1</th><th class="r">極高 Recall</th><th class="r">平均懲罰</th><th class="r">極高判成低／中</th><th class="r">前 20% 路口抓到的極高</th><th class="r">前 10% 路口占事故</th></tr>
+        <tr><td>去年等級（不用模型）</td><td class="r">0.4868</td><td class="r">0.641</td><td class="r">1.045</td><td class="r">12.3%</td><td class="r">66.6%</td><td class="r">37.5%</td></tr>
+        <tr><td>RF 原本做法</td><td class="r">0.5151</td><td class="r">0.714</td><td class="r">0.851</td><td class="r">4.7%</td><td class="r">70.8%</td><td class="r">39.2%</td></tr>
+        <tr><td>RF 照比例分級</td><td class="r">0.5304</td><td class="r">0.674</td><td class="r">0.893</td><td class="r">7.9%</td><td class="r">70.8%</td><td class="r">39.2%</td></tr>
+        <tr><td>HGB-Poisson 照比例分級</td><td class="r">0.5312</td><td class="r">0.674</td><td class="r">0.890</td><td class="r">8.0%</td><td class="r">71.1%</td><td class="r">39.2%</td></tr>
+        <tr><td>XGBoost Poisson 照比例分級</td><td class="r">0.5293</td><td class="r">0.677</td><td class="r">0.895</td><td class="r">8.0%</td><td class="r">71.0%</td><td class="r">39.2%</td></tr>
+        <tr><td>兩階段</td><td class="r">0.5304</td><td class="r">0.674</td><td class="r">0.892</td><td class="r">8.0%</td><td class="r">71.0%</td><td class="r">39.1%</td></tr>
+        <tr class="hl"><td>序位分類 照比例分級</td><td class="r">0.5330</td><td class="r">0.680</td><td class="r">0.887</td><td class="r">8.0%</td><td class="r">71.2%</td><td class="r">39.4%</td></tr>
+        <tr class="best"><td>序位分類＋最小誤判成本</td><td class="r">0.4576</td><td class="r">0.879</td><td class="r">0.816</td><td class="r">1.5%</td><td class="r">71.2%</td><td class="r">39.4%</td></tr>
+        <tr><td>經驗貝氏（EB）</td><td class="r">0.5299</td><td class="r">0.677</td><td class="r">0.893</td><td class="r">7.7%</td><td class="r">71.1%</td><td class="r">39.4%</td></tr>
+      </table></div>
+      <div class="callout good"><p><b>結論：</b>換成新指標，各方法排名幾乎不變，差距都不到 0.01；但全部明顯優於「去年等級」（平均懲罰 1.05 → 約 0.89，極高被嚴重低估 12% → 8%）。<b>模型差異很小，真正能改變結果的是決策方式。</b></p></div>
+    </div></div>
+
+    <div class="step"><div class="n">16</div><div>
+      <h3>挖掘事故紀錄的細節（實驗 22、23）</h3>
+      <p><b>為什麼：</b>事故檔裡還有沒用到的資訊。新增三組特徵（只用歷史年份）：</p>
+      <ul class="q">
+        <li><b>A 近期性</b>：去年下半年、最後一季的事故數。</li>
+        <li><b>B 位置與碰撞型態</b>：事故在「路口內」的比例、離路口 20 公尺內的事故數、平均距離、多部機車事故比例、主要碰撞型態比例。</li>
+        <li><b>C 空間密度</b>：路口 150／300 公尺內<b>所有</b>機車事故（包含配對到隔壁路口或沒配對到的）。把周圍一起算，可以降低單一路口數字的隨機性。</li>
+      </ul>
+      <p>單獨加入時，<b>C 空間密度最有用</b>（CV 三個模型全部上升）；A 近期性沒有幫助；B 只有很小的幫助。再和實驗 20 的全車種事故合併（共 64 個特徵）：</p>
+      <div class="tblwrap"><table>
+        <tr><th>模型</th><th class="r">CV F1 原本 → 合併</th><th class="r">113 F1 原本 → 合併</th><th class="r">CV 事故數預測誤差</th></tr>
+        <tr><td>RF 照比例分級</td><td class="r">0.5304 → 0.5335</td><td class="r">0.5342 → 0.5343</td><td class="r">—</td></tr>
+        <tr><td>HGB-Poisson 照比例分級</td><td class="r">0.5312 → 0.5338</td><td class="r">0.5342 → 0.5335</td><td class="r">1.44 → 1.25</td></tr>
+        <tr class="best"><td>XGBoost Poisson 照比例分級</td><td class="r"><b>0.5293 → 0.5358</b></td><td class="r">0.5336 → 0.5340</td><td class="r"><b>1.33 → 1.23</b></td></tr>
+      </table></div>
+      <div class="callout good"><p><b>結論：</b>CV 三個模型全部進步（+0.003～+0.006），誤判成本與事故數預測誤差都下降；<b>XGBoost Poisson＋全部新特徵是目前 CV 最高（0.5358）</b>。113 年沒有跟著進步（±0.001，只供參考）。進步仍然很小，與「上限約 0.52–0.56」一致；但<b>事故數預測明顯變準</b>，對路線規劃用的期望事故數幫助較大。</p></div>
+    </div></div>
+  </section>
+
+  <!-- 3c 研究框架 -->
+  <section>
+    <div class="eyebrow">依老師的研究框架</div>
+    <h2>從風險預測到路線規劃</h2>
+    <p>老師的研究框架有 7 步。第 2、3 步就是上面的實驗；以下是其他步驟。</p>
+    <div class="tblwrap"><table>
+      <tr><th>框架步驟</th><th>狀態</th></tr>
+      <tr><td>1. 歷史事故與資料品質稽核</td><td>完成（分析 2；112 年問題查出原因：分析 4、實驗 24）</td></tr>
+      <tr><td>2. 交通暴露、道路與情境特徵</td><td>完成（實驗 6、10、20–23；真實流量待 TDX）</td></tr>
+      <tr><td>3. 穩健風險估計（次數模型、序位、EB）</td><td>完成（實驗 15–18）</td></tr>
+      <tr><td>4. 路口與路段風險整合</td><td>完成</td></tr>
+      <tr><td>5. 風險導向路線規劃</td><td>完成</td></tr>
+      <tr><td>6. 決策層面的評估</td><td>完成</td></tr>
+      <tr><td>7. 可解釋的網頁平台</td><td>雛形完成（SHAP 解釋：分析 5）</td></tr>
+    </table></div>
+
+    <div class="step"><div class="n">1</div><div>
+      <h3>資料品質稽核（分析 2）</h3>
+      <div class="tblwrap"><table>
+        <tr><th>問題</th><th>影響</th><th>處理</th></tr>
+        <tr><td>112 年「車與車碰撞」卻只有 1 個當事人：<b>4,546 件</b>（其他年份 450–1,300）</td><td>112 年少算約 1,800 件機車事故</td><td><b>已查出原因</b>：分組程式錯誤（分析 4）；原始資料保留，修正版另外重跑（實驗 24、25）</td></tr>
+        <tr><td>原標籤每年標準不同</td><td>111 年 1,736 個路口</td><td>已修正（實驗 14）</td></tr>
+        <tr><td>官方事故檔無法由程式完全重現</td><td>每年 132–1,151 件內容不同</td><td>可能與分組方式有關（112 年最多）；原始資料保留不動</td></tr>
+        <tr><td>約 10% 事故離路口超過 100 公尺，沒被使用</td><td>每年 1,900–2,260 件</td><td>第 4 步配對到路段</td></tr>
+        <tr><td>歸戶距離逐年變大、欄位逐年不同</td><td>距離中位數 13.8 → 20.2 公尺</td><td>記錄</td></tr>
+      </table></div>
+    </div></div>
+
+    <div class="step"><div class="n">1</div><div>
+      <h3>資料修正：112 年的問題是分組程式錯誤（分析 4、實驗 24、25）<span class="tag main">修正版另外重跑</span></h3>
+      <p><b>原因：</b>原始檔一列是一個當事人。資料處理程式用「看到當事人序號 1，就是新的一件事故」來分組，這要求同一件事故的當事人照 1、2、3 排在一起。112 年有 <b>9,890 列</b>是序號 2 排在序號 1 前面（其他年份 1,200–1,500 列），序號 2 就被併到上一件事故。112 年的序號 1 有 24,332 列、序號 2 有 24,329 列，<b>資料其實都在，只是順序不同</b>。</p>
+      <p><b>修正：</b>改成「發生月、日、時、分和肇事地點都相同，就是同一件事故」。每年 99.95% 以上的事故序號都變成完整的 1、2、3…；「只有 1 個當事人」從 552–5,083 件降到 1–26 件。</p>
+      <div class="tblwrap"><table>
+        <tr><th>年份</th><th class="r">機車事故（官方 → 修正）</th><th class="r">路口等級改變</th></tr>
+        <tr><td>109–111</td><td class="r">每年 +1.4%～+2.0%</td><td class="r">1.0%–2.4%</td></tr>
+        <tr class="hl"><td>112</td><td class="r"><b>19,670 → 21,490（+9.3%）</b></td><td class="r"><b>937 個（9.0%）</b></td></tr>
+        <tr><td>113</td><td class="r">+0.8%</td><td class="r">61 個（0.6%）</td></tr>
+      </table></div>
+      <p><b>試跑（實驗 24）：</b>用修正後的分組重建整條資料流程，再用同樣的模型重跑。檢查：同一套程式跑官方資料，結果和官方特徵表相同；官方那一邊的模型成績和實驗 23 完全一致。113 年兩邊都考<b>同一份官方答案</b>，比較才公平。</p>
+      <div class="tblwrap"><table>
+        <tr><th>模型</th><th class="r">CV F1</th><th class="r">113 F1</th><th class="r">113 極高 Recall</th><th class="r">113 誤判成本</th></tr>
+        <tr><td>RF（基準版本）</td><td class="r">0.5304 → 0.5340</td><td class="r">0.5342 → 0.5336</td><td class="r">0.686 → 0.703</td><td class="r">0.862 → 0.837</td></tr>
+        <tr><td>HGB-Poisson（44）</td><td class="r">0.5312 → 0.5359</td><td class="r">0.5342 → 0.5348</td><td class="r">0.684 → 0.704</td><td class="r">0.860 → 0.836</td></tr>
+        <tr><td>XGBoost Poisson（44）</td><td class="r">0.5293 → 0.5356</td><td class="r">0.5336 → 0.5340</td><td class="r">0.686 → 0.704</td><td class="r">0.859 → 0.836</td></tr>
+        <tr class="best"><td>XGBoost Poisson（64）</td><td class="r"><b>0.5358 → 0.5414</b></td><td class="r">0.5340 → 0.5354</td><td class="r"><b>0.686 → 0.706</b></td><td class="r"><b>0.853 → 0.833</b></td></tr>
+      </table></div>
+      <p>路線評估（500 組起訖點、同樣考官方 113 年答案）：多花 5% 時間，XGBoost Poisson 沿途實際事故減少 22.7% → 22.9%，RF 22.0% → 22.0%；各來源差距都在 ±0.4 個百分點內。</p>
+      <p><b>實驗 25：用修正資料重跑實驗 15–23。</b>每個實驗的原始程式只換資料來源，模型、參數、種子都不變；結果另外存放，原本的結果保留。全部 96 組「方法 × 條件」：CV Macro F1 <b>全部上升</b>（平均 +0.006）；113 年極高風險 Recall <b>全部上升</b>（平均 +0.021），誤判成本 91% 下降。</p>
+      <div class="tblwrap"><table>
+        <tr><th>實驗</th><th>修正資料重跑（CV）</th><th>原本結論</th></tr>
+        <tr><td>15 事故次數模型</td><td>HGB 0.5359、XGB 0.5356、RF 0.5340、GLM 0.520–0.522</td><td>不變</td></tr>
+        <tr><td>16 兩階段</td><td>0.5359，和一階段相同</td><td>不變</td></tr>
+        <tr><td>17 序位＋懲罰表</td><td>照比例 0.5364；懲罰表決策的極高 Recall 0.888</td><td>不變</td></tr>
+        <tr><td>18 經驗貝氏</td><td>0.5354（最佳 0.5359）</td><td>不變</td></tr>
+        <tr><td>20 全車種事故</td><td>5 個模型都 +0.002～+0.006</td><td>不變，幫助更一致</td></tr>
+        <tr><td>21 VD 快照</td><td>有升有降（±0.0006）</td><td>不變，不採用</td></tr>
+        <tr><td>22 事故細節</td><td>C 空間密度仍然最有用</td><td>不變</td></tr>
+        <tr class="best"><td>23 合併</td><td>XGBoost＋全車種事故＋事故細節 <b>0.5414</b>，仍然最高</td><td>不變</td></tr>
+      </table></div>
+      <div class="callout good"><p><b>結論：</b>修正後，4 個模型的 113 年極高風險 Recall 都提高約 0.02，誤判成本都下降約 0.025；Macro F1 變化不大（−0.001～+0.0015）。CV 提高 0.004–0.006，但 CV 第 2 折考的是被修正的 112 年答案，只能參考。路線評估幾乎不變。<b>重跑實驗 15–23 後，每個實驗的結論都不變。</b><b>修正版資料較正確，成績也沒有變差。</b></p></div>
+    </div></div>
+
+    <div class="step"><div class="n">4</div><div>
+      <h3>路口＋路段風險</h3>
+      <p>同一件事故只算一次：路口 100 公尺內算在路口；超過 100 公尺的，配對到 30 公尺內最近的路段（每年約 1,430–1,750 件）。路段風險模型以 CV 選出 XGBoost Poisson（預測誤差 0.118，經驗貝氏 0.137、歷史平均 0.226）。</p>
+    </div></div>
+
+    <div class="step"><div class="n">5</div><div>
+      <h3>風險導向路線規劃</h3>
+      <p>路網排除機車不能走的快速道路與公車專用道。綜合成本＝旅行時間＋λ×沿途期望事故；λ 是「願意多花幾秒避開 1 件期望事故」，λ＝0 就是最快路線。起終點各取 200 公尺內 3 個候選節點（多出入口選擇）。例：台北車站 → 台北 101，最快 20.0 分鐘、沿途 113 年實際事故 193 件；λ＝30 時 22.2 分鐘、138 件（−29%）。</p>
+    </div></div>
+
+    <div class="step"><div class="n">6</div><div>
+      <h3>決策層面的評估：500 組起訖點，用 113 年實際事故檢驗</h3>
+      <p>風險只用 110–112 年資料預測，檢驗的是模型沒看過的 113 年。比較「多花相同時間時，沿途實際事故少多少」：</p>
+      <div class="tblwrap"><table>
+        <tr><th>風險來源</th><th class="r">多花 5% 時間</th><th class="r">多花 10%</th><th class="r">多花 15%</th></tr>
+        <tr><td>113 實際（理想上限）</td><td class="r">−24.9%</td><td class="r">−33.3%</td><td class="r">−37.1%</td></tr>
+        <tr class="hl"><td>XGBoost Poisson（64 特徵）</td><td class="r">−22.7%</td><td class="r">−28.8%</td><td class="r">−31.6%</td></tr>
+        <tr><td>HGB-Poisson（44 特徵）</td><td class="r">−22.8%</td><td class="r">−28.9%</td><td class="r">−31.7%</td></tr>
+        <tr><td>Random Forest（基準版本）</td><td class="r">−22.0%</td><td class="r">−28.2%</td><td class="r">−30.8%</td></tr>
+        <tr><td>歷史年均（不用模型）</td><td class="r">−21.7%</td><td class="r">−28.9%</td><td class="r">−31.6%</td></tr>
+      </table></div>
+      <div class="callout good"><p><b>結論：</b>只多花約 5% 時間，沿途實際事故就少約 22%；模型已達理想上限的 85–90%。不同距離、不同區域的結果都穩定（λ＝30 時減少 28–36%）。<b>在路線層面各模型差異很小</b>：路線經過很多路口，個別預測誤差互相抵消，主要靠「哪一帶事故多」就能避開。</p></div>
+    </div></div>
+
+    <div class="step"><div class="n">7</div><div>
+      <h3>可解釋的網頁平台（雛形）</h3>
+      <p>可以操作的雛形：在地圖上點起點、終點，用「最快／平衡／最安全」或滑桿調整取捨，即時規劃路線，並與最快路線比較；點任何路口，可看到預測的事故數與<b>讓風險變高的主要原因</b>（模型的 SHAP 值）。路口顯示三級提醒（低／注意／危險，由 RF 基準版本的四級合併）。</p>
+      <p>雛形網址（原始資料）：<a href="https://claude.ai/artifact/XHB9ctAwBhDCKwak2cmjZ2">https://claude.ai/artifact/XHB9ctAwBhDCKwak2cmjZ2</a><br>雛形網址（修正事故分組後的資料，實驗 24、25）：<a href="https://claude.ai/artifact/49uANKz3NVPVL5iLJCNJjM">https://claude.ai/artifact/49uANKz3NVPVL5iLJCNJjM</a></p>
+      <h3 style="margin-top:22px">模型看重哪些特徵（分析 5：SHAP 特徵重要性）</h3>
+      <p>用平台實際使用的模型（XGBoost Poisson，64 個特徵，修正資料，110–112 年訓練）在 113 年 10,393 個路口計算 SHAP，取平均絕對值，3 個種子平均。之前的 SHAP 重要性只有實驗 0、2 的舊模型，這是現行模型的版本。</p>
+      <div class="shap">
+        <div class="lg" style="margin-bottom:8px"><span><i style="background:var(--g1)"></i>歷史機車事故 31%</span><span><i style="background:var(--g2)"></i>全車種事故（交通暴露代理） 29%</span><span><i style="background:var(--g3)"></i>事故細節與空間密度 12%</span><span><i style="background:var(--g4)"></i>道路、路網與周邊設施 28%</span></div>
+        <div class="row" title="全部車種年均事故數：0.508（佔 28%，全車種事故（交通暴露代理））"><div class="nm">全部車種年均事故數</div><div class="tr"><span class="b" style="width:calc((100% - 7.5em) * 1.0000);background:var(--g2)"></span><span class="v">0.508（28%）</span></div></div>
+<div class="row" title="歷史年均事故率：0.293（佔 16%，歷史機車事故）"><div class="nm">歷史年均事故率</div><div class="tr"><span class="b" style="width:calc((100% - 7.5em) * 0.5769);background:var(--g1)"></span><span class="v">0.293（16%）</span></div></div>
+<div class="row" title="連接路段平均長度：0.139（佔 8%，道路、路網與周邊設施）"><div class="nm">連接路段平均長度</div><div class="tr"><span class="b" style="width:calc((100% - 7.5em) * 0.2718);background:var(--g4)"></span><span class="v">0.139（8%）</span></div></div>
+<div class="row" title="道路等級：0.121（佔 7%，道路、路網與周邊設施）"><div class="nm">道路等級</div><div class="tr"><span class="b" style="width:calc((100% - 7.5em) * 0.2372);background:var(--g4)"></span><span class="v">0.121（7%）</span></div></div>
+<div class="row" title="近期加權事故數：0.103（佔 6%，歷史機車事故）"><div class="nm">近期加權事故數</div><div class="tr"><span class="b" style="width:calc((100% - 7.5em) * 0.2026);background:var(--g1)"></span><span class="v">0.103（6%）</span></div></div>
+<div class="row" title="周圍150公尺年均事故數：0.070（佔 4%，事故細節與空間密度）"><div class="nm">周圍150公尺年均事故數</div><div class="tr"><span class="b" style="width:calc((100% - 7.5em) * 0.1385);background:var(--g3)"></span><span class="v">0.070（4%）</span></div></div>
+<div class="row" title="逐年事故數平均：0.060（佔 3%，歷史機車事故）"><div class="nm">逐年事故數平均</div><div class="tr"><span class="b" style="width:calc((100% - 7.5em) * 0.1179);background:var(--g1)"></span><span class="v">0.060（3%）</span></div></div>
+<div class="row" title="路網介數中心性：0.055（佔 3%，道路、路網與周邊設施）"><div class="nm">路網介數中心性</div><div class="tr"><span class="b" style="width:calc((100% - 7.5em) * 0.1090);background:var(--g4)"></span><span class="v">0.055（3%）</span></div></div>
+<div class="row" title="3步內可達路口數：0.047（佔 3%，道路、路網與周邊設施）"><div class="nm">3步內可達路口數</div><div class="tr"><span class="b" style="width:calc((100% - 7.5em) * 0.0936);background:var(--g4)"></span><span class="v">0.047（3%）</span></div></div>
+<div class="row" title="是否有號誌：0.034（佔 2%，道路、路網與周邊設施）"><div class="nm">是否有號誌</div><div class="tr"><span class="b" style="width:calc((100% - 7.5em) * 0.0679);background:var(--g4)"></span><span class="v">0.034（2%）</span></div></div>
+<div class="row" title="歷史特徵年份數：0.033（佔 2%，歷史機車事故）"><div class="nm">歷史特徵年份數</div><div class="tr"><span class="b" style="width:calc((100% - 7.5em) * 0.0654);background:var(--g1)"></span><span class="v">0.033（2%）</span></div></div>
+<div class="row" title="周圍300公尺年均事故數：0.032（佔 2%，事故細節與空間密度）"><div class="nm">周圍300公尺年均事故數</div><div class="tr"><span class="b" style="width:calc((100% - 7.5em) * 0.0628);background:var(--g3)"></span><span class="v">0.032（2%）</span></div></div>
+        <p style="margin:14px 0 0;font-size:.9rem"><b>64 個特徵依類別加總</b></p>
+        <div class="stack"><span style="flex:0.3117;background:var(--g1)" title="歷史機車事故 31%">31%</span><span style="flex:0.2892;background:var(--g2)" title="全車種事故（交通暴露代理） 29%">29%</span><span style="flex:0.1207;background:var(--g3)" title="事故細節與空間密度 12%">12%</span><span style="flex:0.2783;background:var(--g4)" title="道路、路網與周邊設施 28%">28%</span></div>
+      </div>
+      <p class="sub" style="font-size:.86rem">數值是平均 |SHAP|（對數尺度，對期望事故數的影響），括號是佔全部 64 個特徵的比例。只列前 12 名。</p>
+      <details><summary>前 15 名表格</summary><div class="tblwrap"><table>
+        <tr><th class="r">排名</th><th>特徵</th><th>類別</th><th class="r">平均 |SHAP|</th><th class="r">佔比</th></tr>
+        <tr><td class="r">1</td><td>全部車種年均事故數</td><td>全車種事故（交通暴露代理）</td><td class="r">0.508</td><td class="r">28.2%</td></tr><tr><td class="r">2</td><td>歷史年均事故率</td><td>歷史機車事故</td><td class="r">0.293</td><td class="r">16.3%</td></tr><tr><td class="r">3</td><td>連接路段平均長度</td><td>道路、路網與周邊設施</td><td class="r">0.139</td><td class="r">7.7%</td></tr><tr><td class="r">4</td><td>道路等級</td><td>道路、路網與周邊設施</td><td class="r">0.121</td><td class="r">6.7%</td></tr><tr><td class="r">5</td><td>近期加權事故數</td><td>歷史機車事故</td><td class="r">0.103</td><td class="r">5.7%</td></tr><tr><td class="r">6</td><td>周圍150公尺年均事故數</td><td>事故細節與空間密度</td><td class="r">0.070</td><td class="r">3.9%</td></tr><tr><td class="r">7</td><td>逐年事故數平均</td><td>歷史機車事故</td><td class="r">0.060</td><td class="r">3.3%</td></tr><tr><td class="r">8</td><td>路網介數中心性</td><td>道路、路網與周邊設施</td><td class="r">0.055</td><td class="r">3.1%</td></tr><tr><td class="r">9</td><td>3步內可達路口數</td><td>道路、路網與周邊設施</td><td class="r">0.047</td><td class="r">2.6%</td></tr><tr><td class="r">10</td><td>是否有號誌</td><td>道路、路網與周邊設施</td><td class="r">0.034</td><td class="r">1.9%</td></tr><tr><td class="r">11</td><td>歷史特徵年份數</td><td>歷史機車事故</td><td class="r">0.033</td><td class="r">1.8%</td></tr><tr><td class="r">12</td><td>周圍300公尺年均事故數</td><td>事故細節與空間密度</td><td class="r">0.032</td><td class="r">1.8%</td></tr><tr><td class="r">13</td><td>周圍300公尺（不含本路口）年均事故數</td><td>事故細節與空間密度</td><td class="r">0.032</td><td class="r">1.8%</td></tr><tr><td class="r">14</td><td>路網PageRank</td><td>道路、路網與周邊設施</td><td class="r">0.025</td><td class="r">1.4%</td></tr><tr><td class="r">15</td><td>發生在路口內的比例</td><td>事故細節與空間密度</td><td class="r">0.020</td><td class="r">1.1%</td></tr>
+      </table></div></details>
+      <div class="callout good"><p><b>結論：</b>最重要的是路口過去的事故量：<b>全部車種年均事故數</b>（28%）與<b>機車歷史年均事故率</b>（16%）排前兩名，歷史事故（全車種＋機車）合計約 60%。全部車種事故多通常代表車流量大，它被當作交通暴露量的代理排第 1，說明真實車流量可能是下一個重要資訊。道路長度、道路等級、路網位置合計約 28%，模型不只是重複歷史數字。SHAP 說明「模型怎麼用特徵」，不是因果關係。</p></div>
+    </div></div>
+  </section>
+
+  <!-- 4 總整理 -->
+  <section>
+    <div class="eyebrow">總整理</div>
+    <h2>各方向的最好成績</h2>
+    <div class="tblwrap"><table>
+      <tr><th>方向</th><th class="r">113 年四級 Macro F1</th><th class="r">極高 Recall</th><th>判斷</th></tr>
+      <tr><td>基準線（猜跟去年一樣）</td><td class="r">0.4847</td><td class="r">—</td><td>比較的底線</td></tr>
+      <tr><td>傳統模型＋調參（實驗 0）</td><td class="r">0.5171</td><td class="r">0.645</td><td>基本做法（RF）</td></tr>
+      <tr><td>圖神經網路（實驗 4、5）</td><td class="r">0.5234</td><td class="r">0.646</td><td>與控制組差不多</td></tr>
+      <tr><td>兩年標籤（實驗 3、8）</td><td class="r">差距 ±0.02</td><td class="r">—</td><td>沒有幫助</td></tr>
+      <tr><td>新增路網＋周邊設施（實驗 6、10）</td><td class="r">0.5240</td><td class="r">0.648</td><td>小幅、一致</td></tr>
+      <tr><td>事故率模型＋新特徵＋照比例分級（實驗 11）</td><td class="r">0.5346</td><td class="r">0.645</td><td>分級方式是主要進步來源</td></tr>
+      <tr><td>里人口、108 年資料（實驗 12、13）</td><td class="r">—</td><td class="r">—</td><td>沒有額外幫助</td></tr>
+      <tr class="best"><td><b>＋固定事故數分級（實驗 14）</b></td><td class="r"><b>0.5342</b></td><td class="r"><b>0.686</b></td><td><b>已採用</b></td></tr>
+      <tr><td>改成三級（實驗 9）</td><td class="r">0.6702（三級）</td><td class="r">—</td><td>達 0.65，但題目較簡單</td></tr>
+      <tr><td>事故次數模型：XGBoost Poisson、NB（實驗 15）</td><td class="r">0.5336</td><td class="r">0.686</td><td>與 RF 相同；次數預測最準</td></tr>
+      <tr><td>兩階段模型（實驗 16）</td><td class="r">0.5347</td><td class="r">0.683</td><td>與一階段相同</td></tr>
+      <tr><td>序位分類 照比例分級（實驗 17）</td><td class="r">0.5344</td><td class="r">0.683</td><td>與最佳相同</td></tr>
+      <tr><td>序位分類＋懲罰表決策（實驗 17）</td><td class="r">0.4988</td><td class="r">0.778</td><td>漏掉極高最少</td></tr>
+      <tr><td>經驗貝氏（實驗 18）</td><td class="r">0.5303</td><td class="r">0.686</td><td>簡單、可解釋</td></tr>
+      <tr><td>＋全車種事故（暴露量替代，實驗 20）</td><td class="r">0.5354</td><td class="r">0.685</td><td>小幅、一致；可採用</td></tr>
+      <tr><td>＋VD 車流量快照（實驗 21）</td><td class="r">±0.003</td><td class="r">—</td><td>沒有一致幫助；不採用</td></tr>
+      <tr class="best"><td><b>XGBoost Poisson＋全車種事故＋事故細節（實驗 22、23）</b></td><td class="r">0.5340（CV <b>0.5358</b>）</td><td class="r">0.686</td><td><b>CV 最高；事故數預測最準</b></td></tr>
+      <tr><td>修正事故分組後重跑（實驗 24、25，XGBoost Poisson 64）</td><td class="r">0.5354（CV 0.5414）</td><td class="r">0.706</td><td>修正資料；目前最高</td></tr>
+      <tr><td>上限估計（分析 3）</td><td class="r">0.52–0.56</td><td class="r">—</td><td>目前已在範圍內</td></tr>
+    </table></div>
+    <p><b>路線層面（研究框架第 6 步，500 組起訖點）：</b>多花 5% 時間，沿途 113 年實際事故少約 22%；多花 10% 少約 29%。各模型差異很小（21.7–22.8%），理想上限為 24.9%。</p>
+    <p><b>建議組合（依老師的分層架構）：</b></p>
+    <ul class="q">
+      <li><b>平台分級（基準版本）</b>：RF ＋ 路網位置 ＋ 周邊設施 ＋ 固定事故數分級 ＋ 照比例分級。</li>
+      <li><b>路線規劃</b>：用連續風險分數，XGBoost Poisson（＋全車種事故＋事故細節，64 個特徵）的期望事故數，不用顏色等級；經驗貝氏可作為容易解釋的替代。</li>
+      <li><b>警示</b>：用老師的懲罰表決策，盡量不漏掉極高風險路口；介面顯示三級提醒。</li>
+    </ul>
+  </section>
+
+  <!-- 5 討論 -->
+  <section>
+    <div class="eyebrow">想請老師決定</div>
+    <h2>討論事項</h2>
+    <ul class="q">
+      <li><b>懲罰表的方向是否正確？</b><br>老師的圖沒有標哪一軸是真實等級，我們解讀為「列＝真實、欄＝預測」（極高判成低罰 10、低判成極高罰 3）。數字是否要調整？</li>
+      <li><b>平台採用哪種決策方式？</b><br>追求 Macro F1 用照比例分級（約 0.53）；不想漏掉危險路口用懲罰表決策（極高 Recall 約 0.8、Macro F1 約 0.5）。</li>
+      <li><b>交通暴露量資料</b><br>用全車種事故當替代指標只有小幅幫助。老師是否知道可取得 110–112 年臺北市市區流量的管道？我們會先申請 TDX 帳號確認歷史 VD 資料。</li>
+      <li><b>之後要以修正後的資料為主嗎？</b><br>112 年的問題是資料處理程式分組錯誤（分析 4）。原始資料保留不動，修正版另外重跑實驗 15–23 和路線評估（實驗 24、25）：各實驗結論都不變，113 年極高風險 Recall 提高約 0.02。建議之後的平台與報告改用修正版的數字。</li>
+      <li><b>標籤已改用固定事故數分級，這樣的定義可以嗎？</b><br>低＝0 件、中＝1 件、高＝2–3 件、極高＝4 件以上或有死亡。與 110、112、113 年原本的結果相同，只修正標準跑掉的年份；極高風險 Recall 提升到 0.686。</li>
+      <li><b>是否採用「照比例分級」？</b><br>把風險分數排序後依各級比例分級，Macro F1 從 0.52 提升到 0.53；前提是每年各級比例大致固定。</li>
+      <li><b>路線規劃的假設是否合理？</b><br>機車速度依道路等級假設（主要道路 30、巷道 18 km/h），路口延遲有號誌 15 秒、無號誌 3 秒；已排除快速道路與公車專用道。路線風險是相對指標，沒有流量資料，無法換算成個人事故機率。</li>
+      <li><b>時間怎麼分配？</b><br>老師的六個建議與研究框架都已做過一輪，模型進步空間有限（已接近上限）。建議以平台雛形為基礎，開始正式的前後端開發；保留 RF 為基準版本，新方法之後平行替換。</li>
+    </ul>
+  </section>
+
+  <p class="foot">注意事項：113 年測試資料在多次實驗中被檢視，分數僅供開發參考；選模型與參數一律只用交叉驗證，113 年只用來報告。3 個隨機種子的標準差只反映模型隨機性。OSM 設施為 2026 年資料，非 109–113 年當時；里人口為 110–112 年平均。上限模擬把模型預測當成真實風險，是粗略估計。路線規劃的速度與路口延遲為假設值。除實驗 24、25 外，所有結果都使用原始的官方事故檔（保留不動）；實驗 24、25 使用修正分組後的資料。每個實驗都先確認「沒有加新東西的那組」與先前結果完全一致，才採信新結果。未列入：實驗 1（中途失敗）、實驗 2（訓練與測試答案年份重疊，分數不可信）、實驗 7（經驗貝氏收縮「當特徵」，與既有特徵重複、無幫助；實驗 18 改用標準 EB 方法重做）。</p>
+</div>
+
+</body></html>
