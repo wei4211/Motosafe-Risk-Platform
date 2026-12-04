@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="640" viewBox="0 0 2400 640" font-family="PingFang TC, Heiti TC, sans-serif">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="18" refY="10" orient="auto"><path d="M0,2 L20,10 L0,18 z" fill="#555"/></marker></defs>
+<rect width="2400" height="640" fill="#fff"/>
+<g fill="#f0efeb" stroke="#aaa" stroke-width="3">
+<rect x="50" y="36" width="500" height="160" rx="16"/><rect x="650" y="36" width="500" height="160" rx="16"/><rect x="1250" y="36" width="500" height="160" rx="16"/><rect x="1850" y="36" width="500" height="160" rx="16"/>
+<rect x="1340" y="252" width="320" height="72" rx="16" fill="#f6f6f2"/>
+<rect x="650" y="376" width="500" height="160" rx="16"/><rect x="1250" y="376" width="500" height="160" rx="16"/><rect x="1850" y="376" width="500" height="160" rx="16"/></g>
+<rect x="50" y="376" width="500" height="160" rx="16" fill="#f0efeb" stroke="#444" stroke-width="4"/>
+<g text-anchor="middle" fill="#222">
+<text x="300" y="104" font-size="38" font-weight="700">路口期望事故數預測</text><text x="300" y="158" font-size="30" fill="#555">XGBoost Poisson，輸出三級提醒</text>
+<text x="900" y="104" font-size="38" font-weight="700">SHAP 主要因素計算</text><text x="900" y="158" font-size="30" fill="#555">找出提高與降低風險的因素</text>
+<text x="1500" y="104" font-size="38" font-weight="700">是否需要提醒？</text><text x="1500" y="158" font-size="30" fill="#555">三級提醒為「注意」或「危險」</text>
+<text x="2100" y="104" font-size="38" font-weight="700">組裝 GPT 提示詞</text><text x="2100" y="158" font-size="30" fill="#555">放入 SHAP 主要因素與路口資訊</text>
+<text x="1500" y="300" font-size="30">只顯示主要因素</text>
+<text x="2100" y="444" font-size="38" font-weight="700">呼叫 OpenAI GPT API</text><text x="2100" y="498" font-size="30" fill="#555">以口語化臺灣繁體中文產生說明</text>
+<text x="1500" y="470" font-size="38" font-weight="700">API 呼叫成功？</text>
+<text x="900" y="444" font-size="38" font-weight="700">Fallback 機制啟動</text><text x="900" y="498" font-size="30" fill="#555">以 SHAP 主要因素組成固定說明</text>
+<text x="300" y="430" font-size="38" font-weight="700">輸出自然語言預警說明</text><text x="300" y="480" font-size="30" fill="#555">2–3 句，說明危險相關因素</text><text x="300" y="518" font-size="30" fill="#555">與建議行動</text></g>
+<g font-size="30" fill="#222"><text x="1778" y="92">是</text><text x="1520" y="234">否</text><text x="1168" y="434">失敗</text><text x="1524" y="584">成功（GPT 產生說明）</text></g>
+<g stroke="#555" stroke-width="3" fill="none" marker-end="url(#a)">
+<line x1="550" y1="116" x2="646" y2="116"/><line x1="1150" y1="116" x2="1246" y2="116"/><line x1="1750" y1="116" x2="1846" y2="116"/>
+<line x1="1500" y1="196" x2="1500" y2="248"/><line x1="2100" y1="196" x2="2100" y2="372"/>
+<line x1="1850" y1="456" x2="1754" y2="456"/><line x1="1250" y1="456" x2="1154" y2="456"/><line x1="650" y1="456" x2="554" y2="456"/>
+<polyline points="1500,536 1500,600 300,600 300,540"/></g>
+</svg>

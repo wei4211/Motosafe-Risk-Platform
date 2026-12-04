@@ -1,0 +1,89 @@
+######## random_forest 15:55:58
+=== Random Forest | 不平衡處理：balanced
+    參數：{'max_depth': 12, 'max_features': 'sqrt', 'min_samples_leaf': 3, 'min_samples_split': 5, 'n_estimators': 700}
+
+[單年標籤] 訓練 31,179 列（窗：train_y110, train_y111, train_y112）
+  Macro F1 0.5171 ±0.0002 | 中風險Recall 0.1889 | 高風險Recall 0.4941 | 極高風險Recall 0.6451
+
+[兩年標籤訓練→考113單年] 訓練 20,786 列（窗：train_y111, train_y112）
+  Macro F1 0.5100 ±0.0013 | 中風險Recall 0.3356 | 高風險Recall 0.4733 | 極高風險Recall 0.7127
+
+結果已存到 ml/experiments/實驗8_兩年標籤訓練_考113單年_vs單年標籤/結果/random_forest.json
+######## extra_trees 15:56:13
+=== Extra Trees | 不平衡處理：balanced
+    參數：{'max_depth': 12, 'max_features': 'sqrt', 'min_samples_leaf': 5, 'n_estimators': 1000}
+
+[單年標籤] 訓練 31,179 列（窗：train_y110, train_y111, train_y112）
+  Macro F1 0.5171 ±0.0004 | 中風險Recall 0.1741 | 高風險Recall 0.5201 | 極高風險Recall 0.6645
+
+[兩年標籤訓練→考113單年] 訓練 20,786 列（窗：train_y111, train_y112）
+  Macro F1 0.5048 ±0.0009 | 中風險Recall 0.3295 | 高風險Recall 0.4667 | 極高風險Recall 0.7347
+
+結果已存到 ml/experiments/實驗8_兩年標籤訓練_考113單年_vs單年標籤/結果/extra_trees.json
+######## xgboost_model 15:56:22
+=== XGBoost | 不平衡處理：random_over
+    參數：{'colsample_bytree': 1.0, 'gamma': 0.3, 'learning_rate': 0.05, 'max_depth': 5, 'min_child_weight': 8, 'n_estimators': 200, 'reg_alpha': 1.0, 'reg_lambda': 1.0, 'subsample': 1.0}
+
+[單年標籤] 訓練 31,179 列（窗：train_y110, train_y111, train_y112）
+  Macro F1 0.5120 ±0.0009 | 中風險Recall 0.1663 | 高風險Recall 0.5335 | 極高風險Recall 0.6338
+
+[兩年標籤訓練→考113單年] 訓練 20,786 列（窗：train_y111, train_y112）
+  Macro F1 0.5083 ±0.0012 | 中風險Recall 0.3516 | 高風險Recall 0.4547 | 極高風險Recall 0.7042
+
+結果已存到 ml/experiments/實驗8_兩年標籤訓練_考113單年_vs單年標籤/結果/xgboost_model.json
+######## logistic_regression 15:56:32
+=== Logistic Regression | 不平衡處理：random_over
+    參數：{'C': 0.1}
+
+[單年標籤] 訓練 31,179 列（窗：train_y110, train_y111, train_y112）
+  Macro F1 0.5215 ±0.0004 | 中風險Recall 0.2734 | 高風險Recall 0.4354 | 極高風險Recall 0.6200
+
+[兩年標籤訓練→考113單年] 訓練 20,786 列（窗：train_y111, train_y112）
+  Macro F1 0.5268 ±0.0011 | 中風險Recall 0.3858 | 高風險Recall 0.4717 | 極高風險Recall 0.6356
+
+結果已存到 ml/experiments/實驗8_兩年標籤訓練_考113單年_vs單年標籤/結果/logistic_regression.json
+######## mlp 15:56:38
+=== MLP（不看鄰居，控制組） | kind=mlp | 隨機圖控制=False
+    超參數（事先固定，未在 holdout 上調整）：{'hidden': 64, 'layers': 2, 'dropout': 0.3, 'lr': 0.01, 'weight_decay': 0.0005, 'epochs': 100}
+
+[單年標籤] 訓練 31,179 列（窗：train_y110, train_y111, train_y112），圖：10,393 節點、16,491 條無向邊
+  Macro F1 0.5138 ±0.0045 | 中風險Recall 0.1726 | 高風險Recall 0.5128 | 極高風險Recall 0.6593
+
+[兩年標籤訓練→考113單年] 訓練 20,786 列（窗：train_y111, train_y112），圖：10,393 節點、16,491 條無向邊
+  Macro F1 0.5248 ±0.0009 | 中風險Recall 0.3643 | 高風險Recall 0.4545 | 極高風險Recall 0.6750
+
+結果已存到 ml/experiments/實驗8_兩年標籤訓練_考113單年_vs單年標籤/結果/mlp.json
+######## graphsage 15:56:54
+=== GraphSAGE（路網） | kind=sage | 隨機圖控制=False
+    超參數（事先固定，未在 holdout 上調整）：{'hidden': 64, 'layers': 2, 'dropout': 0.3, 'lr': 0.01, 'weight_decay': 0.0005, 'epochs': 100}
+
+[單年標籤] 訓練 31,179 列（窗：train_y110, train_y111, train_y112），圖：10,393 節點、16,491 條無向邊
+  Macro F1 0.5234 ±0.0043 | 中風險Recall 0.1976 | 高風險Recall 0.5373 | 極高風險Recall 0.6463
+
+[兩年標籤訓練→考113單年] 訓練 20,786 列（窗：train_y111, train_y112），圖：10,393 節點、16,491 條無向邊
+  Macro F1 0.5347 ±0.0010 | 中風險Recall 0.4199 | 高風險Recall 0.4762 | 極高風險Recall 0.6363
+
+結果已存到 ml/experiments/實驗8_兩年標籤訓練_考113單年_vs單年標籤/結果/graphsage.json
+######## graphsage_random_graph 15:57:12
+=== GraphSAGE（隨機圖控制） | kind=sage | 隨機圖控制=True
+    超參數（事先固定，未在 holdout 上調整）：{'hidden': 64, 'layers': 2, 'dropout': 0.3, 'lr': 0.01, 'weight_decay': 0.0005, 'epochs': 100}
+
+[單年標籤] 訓練 31,179 列（窗：train_y110, train_y111, train_y112），圖：10,393 節點、16,491 條無向邊
+  Macro F1 0.5064 ±0.0041 | 中風險Recall 0.1474 | 高風險Recall 0.5224 | 極高風險Recall 0.6651
+
+[兩年標籤訓練→考113單年] 訓練 20,786 列（窗：train_y111, train_y112），圖：10,393 節點、16,491 條無向邊
+  Macro F1 0.5208 ±0.0020 | 中風險Recall 0.3598 | 高風險Recall 0.4476 | 極高風險Recall 0.6779
+
+結果已存到 ml/experiments/實驗8_兩年標籤訓練_考113單年_vs單年標籤/結果/graphsage_random_graph.json
+######## gcn 15:57:31
+=== GCN（路網） | kind=gcn | 隨機圖控制=False
+    超參數（事先固定，未在 holdout 上調整）：{'hidden': 64, 'layers': 2, 'dropout': 0.3, 'lr': 0.01, 'weight_decay': 0.0005, 'epochs': 100}
+
+[單年標籤] 訓練 31,179 列（窗：train_y110, train_y111, train_y112），圖：10,393 節點、16,491 條無向邊
+  Macro F1 0.4767 ±0.0023 | 中風險Recall 0.1326 | 高風險Recall 0.5340 | 極高風險Recall 0.6229
+
+[兩年標籤訓練→考113單年] 訓練 20,786 列（窗：train_y111, train_y112），圖：10,393 節點、16,491 條無向邊
+  Macro F1 0.4942 ±0.0034 | 中風險Recall 0.3674 | 高風險Recall 0.4632 | 極高風險Recall 0.6342
+
+結果已存到 ml/experiments/實驗8_兩年標籤訓練_考113單年_vs單年標籤/結果/gcn.json
+ALL DONE 15:57:49

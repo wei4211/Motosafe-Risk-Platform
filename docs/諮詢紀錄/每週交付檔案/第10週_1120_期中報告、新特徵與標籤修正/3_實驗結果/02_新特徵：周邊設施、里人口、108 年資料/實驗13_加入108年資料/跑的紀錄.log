@@ -1,0 +1,24 @@
+原特徵（無108）：29 個特徵，訓練窗 ['train_y110', 'train_y111', 'train_y112']
+原特徵＋108：29 個特徵，訓練窗 ['train_y109', 'train_y110', 'train_y111', 'train_y112']
+路網＋周邊設施（無108）：44 個特徵，訓練窗 ['train_y110', 'train_y111', 'train_y112']
+路網＋周邊設施＋108：44 個特徵，訓練窗 ['train_y109', 'train_y110', 'train_y111', 'train_y112']
+[Random Forest] 原特徵（無108）: CV 0.5018 | 113 0.5171
+[Random Forest] 原特徵＋108: CV 0.4939 | 113 0.5272
+[Random Forest] 路網＋周邊設施（無108）: CV 0.5073 | 113 0.5240
+[Random Forest] 路網＋周邊設施＋108: CV 0.5049 | 113 0.5341
+[Extra Trees] 原特徵（無108）: CV 0.4964 | 113 0.5171
+[Extra Trees] 原特徵＋108: CV 0.4890 | 113 0.5281
+[Extra Trees] 路網＋周邊設施（無108）: CV 0.5002 | 113 0.5188
+[Extra Trees] 路網＋周邊設施＋108: CV 0.4881 | 113 0.5289
+[XGBoost] 原特徵（無108）: CV 0.4739 | 113 0.5120
+[XGBoost] 原特徵＋108: CV 0.4910 | 113 0.5280
+[XGBoost] 路網＋周邊設施（無108）: CV 0.4838 | 113 0.5183
+[XGBoost] 路網＋周邊設施＋108: CV 0.4937 | 113 0.5314
+[Logistic Regression] 原特徵（無108）: CV 0.4386 | 113 0.5215
+[Logistic Regression] 原特徵＋108: CV 0.4787 | 113 0.5264
+[Logistic Regression] 路網＋周邊設施（無108）: CV 0.4453 | 113 0.5233
+[Logistic Regression] 路網＋周邊設施＋108: CV 0.4780 | 113 0.5271
+[HGB-Poisson 比例切] 路網＋周邊設施（無108）: 113 0.5346
+[HGB-Poisson 比例切] 路網＋周邊設施＋108: 113 0.5328
+結果已存到 ml/experiments/實驗13_加入108年資料/結果/實驗13結果.json
+ALL DONE
