@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>機車路口風險預測實驗整理</title>
+<meta name="claude:search" content="機車路口事故風險預測專題的實驗整理報告頁。列出最終模型成績、各實驗的做法與結果表格、長條圖與 SHAP 特徵重要性，以及風險導向路線規劃的評估。可視為研究成果摘要或實驗紀錄。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -89,15 +90,16 @@ ul.q{margin:6px 0 0;padding-left:1.2em} ul.q li{margin-bottom:10px}
 <div class="wrap">
   <div class="eyebrow">畢業專題｜整合機器學習與地理資訊之機車路線風險評估平台</div>
   <h1>機車路口風險預測：實驗整理</h1>
-  <p class="sub">ML 組實驗紀錄與結果，供與指導老師討論（2026 年 11 月 28 日更新：實驗 0–25、分析 1–5，以及老師研究框架的路線規劃與平台雛形）</p>
+  <p class="sub">ML 組實驗紀錄與結果，供與指導老師討論（2026 年 12 月 10 日更新最終結果；實驗 0–25、分析 1–5，以及老師研究框架的路線規劃與平台雛形）</p>
 
   <!-- 一頁看完 -->
   <section>
     <h2>一頁看完</h2>
     <div class="callout">
-      <p><b>目前最佳：</b>四級 Macro F1 交叉驗證 <span class="num">0.536</span>、113 年 <span class="num">0.534–0.537</span>；極高風險 Recall <span class="num">0.686</span>（照比例分級）或 <span class="num">0.78–0.88</span>（用老師的懲罰表決策）。目標分別為 0.65、0.70。</p>
+      <p><b>最終結果：</b>採用 XGBoost Poisson（64 個特徵，修正後資料）。四級 Macro F1 交叉驗證 <span class="num">0.5414</span>、113 年 <span class="num">0.5356</span>；極高風險 Recall <span class="num">0.703</span>，已達 0.70 目標。不用模型、直接沿用去年等級為 <span class="num">0.4921</span>、<span class="num">0.635</span>。若用老師的懲罰表決策，極高風險 Recall 可到約 <span class="num">0.83</span>（Macro F1 約 0.49）。</p>
       <p><b>上限估計：</b>就算完全知道每個路口的真實風險，事故的隨機性讓四級 Macro F1 大約只能到 <span class="num">0.52–0.56</span>（分析 3），目前已在這個範圍內。</p>
-      <p><b>路線規劃：</b>只多花約 5% 時間，沿途經過的實際事故（模型沒看過的 113 年）就少約 <span class="num">22%</span>；平台雛形已可操作。</p>
+      <p><b>路線規劃：</b>只多花約 5% 時間，沿途經過的實際事故（模型沒看過的 113 年）就少約 <span class="num">22%</span>；網頁平台建置中。</p>
+      <p style="font-size:.9rem">以上為最終數字，與報告相同（修正後資料）。下方各節為各階段的實驗紀錄，數字為當時結果；其中「資料修正」一節的表格以官方 113 年答案評分，因此略有差異（0.5354、0.706）。</p>
     </div>
     <ol class="flow">
       <li><b>換模型、調參、圖神經網路</b>：都只進步一點點（約 0.52）。</li>
