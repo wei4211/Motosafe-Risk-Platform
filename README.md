@@ -171,7 +171,9 @@ python ml/模型_正式版/02_使用範例.py
 | 詹鶴章 | [@johnnychan0523](https://github.com/johnnychan0523) |
 | 黃宇晨 | [@Yuchen1222](https://github.com/Yuchen1222) |
 
-## 資料授權
+## 聲明與資料授權
 
-- 交通事故資料來自政府資料開放平台，依[政府資料開放授權條款](https://data.gov.tw/license)使用。
-- 地圖與路網資料 © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors，依 ODbL 授權。
+本專案為東吳大學資料科學系畢業專題，僅供學術研究與教學展示使用，非商業用途。平台的風險等級與路線建議是依歷史事故資料估計的統計結果，僅供參考，不代表實際道路安全狀況，也不能取代騎士自身的判斷與交通規則。
+
+- 交通事故資料來自政府資料開放平台，依[政府資料開放授權條款－第 1 版](https://data.gov.tw/license)使用。
+- 地圖與路網資料 © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors，依 ODbL 1.0 授權；本專案由 OSM 衍生之路網與設施特徵同樣依 ODbL 1.0 釋出。
