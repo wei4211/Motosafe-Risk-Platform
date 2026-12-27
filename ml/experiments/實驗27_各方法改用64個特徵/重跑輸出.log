@@ -1,0 +1,141 @@
+
+######## 實驗15（64 特徵） ########
+  GLM 剔除欄位： ['hist_acc_count', 'feature_year_count', 'hist_previous_acc_count', 'hist_acc_rate_per_year', 'hist_rain_acc_rate_per_year', 'hist_acc_mean_per_year', 'hist_acc_std_per_year', 'hist_acc_trend_slope', 'hist_zero_accident_years', 'hist_years_with_accident', 'hist_weighted_recent_acc_count', 'hist_peak_acc_count', 'sp_r300_rate']
+
+== CV 折1（110→111）  訓練事故數 平均 1.864 變異數 7.905；NB alpha 0.253
+  前一年事故數（不用模型）                 F1 0.4900 極高R 0.624 top10 0.373
+  GLM Poisson                  F1 0.5064 極高R 0.633 top10 0.378 dev 1.4695
+  GLM Negative Binomial        F1 0.5131 極高R 0.635 top10 0.379 dev 1.4467
+  HGB-Poisson                  F1 0.5343 極高R 0.662 top10 0.391 dev 1.2660
+  XGBoost Poisson              F1 0.5372 極高R 0.663 top10 0.388 dev 1.2331
+  RF 分類器 argmax                F1 0.5273 極高R 0.664 top10 0.389
+  RF 分類器 期望等級＋照比例切             F1 0.5351 極高R 0.662 top10 0.389
+  GLM 剔除欄位： ['hist_acc_count', 'hist_recent_acc_count', 'hist_acc_rate_per_year', 'hist_acc_mean_per_year', 'sp_r300_rate']
+
+== CV 折2（110+111→112）  訓練事故數 平均 1.911 變異數 8.429；NB alpha 0.212
+  前一年事故數（不用模型）                 F1 0.4959 極高R 0.647 top10 0.377
+  GLM Poisson                  F1 0.5345 極高R 0.687 top10 0.383 dev 1.3066
+  GLM Negative Binomial        F1 0.5356 極高R 0.688 top10 0.383 dev 1.3463
+  HGB-Poisson                  F1 0.5438 極高R 0.701 top10 0.396 dev 1.1822
+  XGBoost Poisson              F1 0.5456 極高R 0.702 top10 0.397 dev 1.1646
+  RF 分類器 argmax                F1 0.5345 極高R 0.739 top10 0.395
+  RF 分類器 期望等級＋照比例切             F1 0.5445 極高R 0.703 top10 0.395
+  GLM 剔除欄位： ['hist_acc_rate_per_year', 'sp_r300_rate']
+
+== 113 年  訓練事故數 平均 1.897 變異數 8.389；NB alpha 0.191
+  前一年事故數（不用模型）                 F1 0.4897 極高R 0.644 top10 0.360
+  GLM Poisson                  F1 0.5235 極高R 0.685 top10 0.378 dev 1.2875
+  GLM Negative Binomial        F1 0.5229 極高R 0.686 top10 0.380 dev 1.3030
+  HGB-Poisson                  F1 0.5341 極高R 0.700 top10 0.388 dev 1.1919
+  XGBoost Poisson              F1 0.5356 極高R 0.703 top10 0.388 dev 1.1823
+  RF 分類器 argmax                F1 0.5313 極高R 0.707 top10 0.386
+  RF 分類器 期望等級＋照比例切             F1 0.5356 極高R 0.705 top10 0.386
+
+== CV 兩折平均
+  前一年事故數（不用模型）                 F1 0.4929 極高R 0.636 top10 0.375
+  GLM Poisson                  F1 0.5205 極高R 0.660 top10 0.381 dev 1.3881
+  GLM Negative Binomial        F1 0.5243 極高R 0.662 top10 0.381 dev 1.3965
+  HGB-Poisson                  F1 0.5391 極高R 0.682 top10 0.393 dev 1.2241
+  XGBoost Poisson              F1 0.5414 極高R 0.683 top10 0.393 dev 1.1989
+  RF 分類器 argmax                F1 0.5309 極高R 0.702 top10 0.392
+  RF 分類器 期望等級＋照比例切             F1 0.5398 極高R 0.683 top10 0.392
+結果已存到 ml/experiments/實驗27_各方法改用64個特徵/實驗15_事故次數預測模型比較_老師建議一/結果/實驗15結果.json
+######## 實驗15 完成（38 秒）
+
+######## 實驗16（64 特徵） ########
+
+== CV 折1（110→111）
+  HGB-Poisson（一階段對照）                 macro_f1 0.5343 recall_3 0.6624 誤判成本 0.9243 極高被低估率 0.3376 Top10%_極高Recall 0.4311 poisson_deviance 1.2660
+  兩階段 A：期望次數＝P(有)×E[次數|有]            macro_f1 0.5379 recall_3 0.6617 誤判成本 0.9167 極高被低估率 0.3383 Top10%_極高Recall 0.4276 poisson_deviance 1.2654
+  兩階段 B：照流程圖分兩步切                     macro_f1 0.5310 recall_3 0.6584 誤判成本 0.9381 極高被低估率 0.3416 Top10%_極高Recall 0.4284
+  兩階段 C：RF 兩階段分類 argmax              macro_f1 0.4720 recall_3 0.6599 誤判成本 1.0954 極高被低估率 0.3401 Top10%_極高Recall 0.4251
+  兩階段 C：RF 兩階段分類 照比例切                macro_f1 0.5309 recall_3 0.6584 誤判成本 0.9292 極高被低估率 0.3416 Top10%_極高Recall 0.4251
+  Stage1 AUC 0.880；死亡路口 48 個
+   死亡預警 死亡預警分類器: AUC 0.656 PR-AUC 0.008 前5% 0.125 前10% 0.188
+   死亡預警 用期望事故數排序（兩階段 A）: AUC 0.756 PR-AUC 0.013 前5% 0.188 前10% 0.299
+
+== CV 折2（110+111→112）
+  HGB-Poisson（一階段對照）                 macro_f1 0.5438 recall_3 0.7009 誤判成本 0.8580 極高被低估率 0.2991 Top10%_極高Recall 0.4498 poisson_deviance 1.1822
+  兩階段 A：期望次數＝P(有)×E[次數|有]            macro_f1 0.5445 recall_3 0.7034 誤判成本 0.8571 極高被低估率 0.2966 Top10%_極高Recall 0.4509 poisson_deviance 1.1758
+  兩階段 B：照流程圖分兩步切                     macro_f1 0.5445 recall_3 0.7027 誤判成本 0.8622 極高被低估率 0.2973 Top10%_極高Recall 0.4486
+  兩階段 C：RF 兩階段分類 argmax              macro_f1 0.4794 recall_3 0.7378 誤判成本 0.9442 極高被低估率 0.2622 Top10%_極高Recall 0.4489
+  兩階段 C：RF 兩階段分類 照比例切                macro_f1 0.5435 recall_3 0.7006 誤判成本 0.8546 極高被低估率 0.2994 Top10%_極高Recall 0.4489
+  Stage1 AUC 0.887；死亡路口 44 個
+   死亡預警 死亡預警分類器: AUC 0.696 PR-AUC 0.009 前5% 0.152 前10% 0.265
+   死亡預警 用期望事故數排序（兩階段 A）: AUC 0.747 PR-AUC 0.013 前5% 0.227 前10% 0.295
+
+== 113 年
+  HGB-Poisson（一階段對照）                 macro_f1 0.5341 recall_3 0.6999 誤判成本 0.8373 極高被低估率 0.3001 Top10%_極高Recall 0.4661 poisson_deviance 1.1919
+  兩階段 A：期望次數＝P(有)×E[次數|有]            macro_f1 0.5345 recall_3 0.7018 誤判成本 0.8368 極高被低估率 0.2982 Top10%_極高Recall 0.4665 poisson_deviance 1.1893
+  兩階段 B：照流程圖分兩步切                     macro_f1 0.5347 recall_3 0.6999 誤判成本 0.8365 極高被低估率 0.3001 Top10%_極高Recall 0.4653
+  兩階段 C：RF 兩階段分類 argmax              macro_f1 0.4650 recall_3 0.7068 誤判成本 0.9702 極高被低估率 0.2932 Top10%_極高Recall 0.4590
+  兩階段 C：RF 兩階段分類 照比例切                macro_f1 0.5356 recall_3 0.7053 誤判成本 0.8333 極高被低估率 0.2947 Top10%_極高Recall 0.4590
+  Stage1 AUC 0.883；死亡路口 42 個
+   死亡預警 死亡預警分類器: AUC 0.739 PR-AUC 0.017 前5% 0.183 前10% 0.262
+   死亡預警 用期望事故數排序（兩階段 A）: AUC 0.781 PR-AUC 0.013 前5% 0.159 前10% 0.325
+
+== CV 兩折平均
+  HGB-Poisson（一階段對照）                 macro_f1 0.5391 recall_3 0.6817 誤判成本 0.8912 極高被低估率 0.3183 Top10%_極高Recall 0.4404 poisson_deviance 1.2241
+  兩階段 A：期望次數＝P(有)×E[次數|有]            macro_f1 0.5412 recall_3 0.6826 誤判成本 0.8869 極高被低估率 0.3174 Top10%_極高Recall 0.4392 poisson_deviance 1.2206
+  兩階段 B：照流程圖分兩步切                     macro_f1 0.5377 recall_3 0.6806 誤判成本 0.9001 極高被低估率 0.3194 Top10%_極高Recall 0.4385
+  兩階段 C：RF 兩階段分類 argmax              macro_f1 0.4757 recall_3 0.6989 誤判成本 1.0198 極高被低估率 0.3011 Top10%_極高Recall 0.4370
+  兩階段 C：RF 兩階段分類 照比例切                macro_f1 0.5372 recall_3 0.6795 誤判成本 0.8919 極高被低估率 0.3205 Top10%_極高Recall 0.4370
+結果已存到 /Users/weixiang/Desktop/畢專資料處理_train/ml/experiments/實驗27_各方法改用64個特徵/實驗16_兩階段風險模型_老師建議二/結果/實驗16結果.json
+######## 實驗16 完成（55 秒）
+
+######## 實驗17（64 特徵） ########
+
+== CV 折1（110→111）
+  HGB-Poisson 照比例切（對照）               macro_f1 0.5343 recall_3 0.6624 誤判成本 0.9243 極高被低估率 0.3376 Top10%_極高Recall 0.4311 poisson_deviance 1.2660
+  RF 四類 argmax（對照）                   macro_f1 0.5310 recall_3 0.6662 誤判成本 0.8932 極高被低估率 0.3338 Top10%_極高Recall 0.4283
+  RF 四類 照比例切（對照）                     macro_f1 0.5353 recall_3 0.6630 誤判成本 0.9231 極高被低估率 0.3370 Top10%_極高Recall 0.4283
+  RF 四類 最小誤判成本                       macro_f1 0.4385 recall_3 0.8427 誤判成本 0.8407 極高被低估率 0.1573 Top10%_極高Recall 0.4283
+  序位 RF argmax                       macro_f1 0.3905 recall_3 0.8825 誤判成本 1.0739 極高被低估率 0.1175 Top10%_極高Recall 0.4240
+  序位 RF 照比例切                         macro_f1 0.5339 recall_3 0.6614 誤判成本 0.9227 極高被低估率 0.3386 Top10%_極高Recall 0.4240
+  序位 RF 最小誤判成本                       macro_f1 0.4383 recall_3 0.9187 誤判成本 0.8248 極高被低估率 0.0813 Top10%_極高Recall 0.4240
+  序位 HGB argmax                      macro_f1 0.4989 recall_3 0.6729 誤判成本 1.0040 極高被低估率 0.3271 Top10%_極高Recall 0.4266
+  序位 HGB 照比例切                        macro_f1 0.5367 recall_3 0.6642 誤判成本 0.9140 極高被低估率 0.3358 Top10%_極高Recall 0.4266
+  序位 HGB 最小誤判成本                      macro_f1 0.4979 recall_3 0.8085 誤判成本 0.7924 極高被低估率 0.1915 Top10%_極高Recall 0.4266
+  HGB 等級迴歸 照比例切                      macro_f1 0.5369 recall_3 0.6591 誤判成本 0.9201 極高被低估率 0.3409 Top10%_極高Recall 0.4246
+
+== CV 折2（110+111→112）
+  HGB-Poisson 照比例切（對照）               macro_f1 0.5438 recall_3 0.7009 誤判成本 0.8580 極高被低估率 0.2991 Top10%_極高Recall 0.4498 poisson_deviance 1.1822
+  RF 四類 argmax（對照）                   macro_f1 0.5326 recall_3 0.7370 誤判成本 0.8008 極高被低估率 0.2630 Top10%_極高Recall 0.4507
+  RF 四類 照比例切（對照）                     macro_f1 0.5437 recall_3 0.7025 誤判成本 0.8540 極高被低估率 0.2975 Top10%_極高Recall 0.4507
+  RF 四類 最小誤判成本                       macro_f1 0.4399 recall_3 0.8889 誤判成本 0.8150 極高被低估率 0.1111 Top10%_極高Recall 0.4507
+  序位 RF argmax                       macro_f1 0.4063 recall_3 0.9162 誤判成本 0.9445 極高被低估率 0.0838 Top10%_極高Recall 0.4482
+  序位 RF 照比例切                         macro_f1 0.5419 recall_3 0.6969 誤判成本 0.8572 極高被低估率 0.3031 Top10%_極高Recall 0.4482
+  序位 RF 最小誤判成本                       macro_f1 0.4407 recall_3 0.9363 誤判成本 0.8093 極高被低估率 0.0637 Top10%_極高Recall 0.4482
+  序位 HGB argmax                      macro_f1 0.5092 recall_3 0.7251 誤判成本 0.8981 極高被低估率 0.2749 Top10%_極高Recall 0.4514
+  序位 HGB 照比例切                        macro_f1 0.5429 recall_3 0.7016 誤判成本 0.8583 極高被低估率 0.2984 Top10%_極高Recall 0.4514
+  序位 HGB 最小誤判成本                      macro_f1 0.5004 recall_3 0.8506 誤判成本 0.7613 極高被低估率 0.1494 Top10%_極高Recall 0.4514
+  HGB 等級迴歸 照比例切                      macro_f1 0.5444 recall_3 0.7029 誤判成本 0.8561 極高被低估率 0.2971 Top10%_極高Recall 0.4519
+
+== 113 年
+  HGB-Poisson 照比例切（對照）               macro_f1 0.5341 recall_3 0.6999 誤判成本 0.8373 極高被低估率 0.3001 Top10%_極高Recall 0.4661 poisson_deviance 1.1919
+  RF 四類 argmax（對照）                   macro_f1 0.5307 recall_3 0.7070 誤判成本 0.8121 極高被低估率 0.2930 Top10%_極高Recall 0.4609
+  RF 四類 照比例切（對照）                     macro_f1 0.5360 recall_3 0.7055 誤判成本 0.8343 極高被低估率 0.2945 Top10%_極高Recall 0.4609
+  RF 四類 最小誤判成本                       macro_f1 0.4442 recall_3 0.8538 誤判成本 0.8227 極高被低估率 0.1462 Top10%_極高Recall 0.4609
+  序位 RF argmax                       macro_f1 0.3991 recall_3 0.8913 誤判成本 0.9698 極高被低估率 0.1087 Top10%_極高Recall 0.4553
+  序位 RF 照比例切                         macro_f1 0.5371 recall_3 0.7043 誤判成本 0.8310 極高被低估率 0.2957 Top10%_極高Recall 0.4553
+  序位 RF 最小誤判成本                       macro_f1 0.4408 recall_3 0.9187 誤判成本 0.8115 極高被低估率 0.0813 Top10%_極高Recall 0.4553
+  序位 HGB argmax                      macro_f1 0.4915 recall_3 0.7068 誤判成本 0.9152 極高被低估率 0.2932 Top10%_極高Recall 0.4701
+  序位 HGB 照比例切                        macro_f1 0.5357 recall_3 0.7026 誤判成本 0.8354 極高被低估率 0.2974 Top10%_極高Recall 0.4701
+  序位 HGB 最小誤判成本                      macro_f1 0.4918 recall_3 0.8246 誤判成本 0.7782 極高被低估率 0.1754 Top10%_極高Recall 0.4701
+  HGB 等級迴歸 照比例切                      macro_f1 0.5375 recall_3 0.7020 誤判成本 0.8321 極高被低估率 0.2980 Top10%_極高Recall 0.4692
+
+== CV 兩折平均
+  HGB-Poisson 照比例切（對照）               macro_f1 0.5391 recall_3 0.6817 誤判成本 0.8912 極高被低估率 0.3183 Top10%_極高Recall 0.4404 poisson_deviance 1.2241
+  RF 四類 argmax（對照）                   macro_f1 0.5318 recall_3 0.7016 誤判成本 0.8470 極高被低估率 0.2984 Top10%_極高Recall 0.4395
+  RF 四類 照比例切（對照）                     macro_f1 0.5395 recall_3 0.6828 誤判成本 0.8886 極高被低估率 0.3172 Top10%_極高Recall 0.4395
+  RF 四類 最小誤判成本                       macro_f1 0.4392 recall_3 0.8658 誤判成本 0.8278 極高被低估率 0.1342 Top10%_極高Recall 0.4395
+  序位 RF argmax                       macro_f1 0.3984 recall_3 0.8994 誤判成本 1.0092 極高被低估率 0.1006 Top10%_極高Recall 0.4361
+  序位 RF 照比例切                         macro_f1 0.5379 recall_3 0.6792 誤判成本 0.8900 極高被低估率 0.3208 Top10%_極高Recall 0.4361
+  序位 RF 最小誤判成本                       macro_f1 0.4395 recall_3 0.9275 誤判成本 0.8170 極高被低估率 0.0725 Top10%_極高Recall 0.4361
+  序位 HGB argmax                      macro_f1 0.5041 recall_3 0.6990 誤判成本 0.9511 極高被低估率 0.3010 Top10%_極高Recall 0.4390
+  序位 HGB 照比例切                        macro_f1 0.5398 recall_3 0.6829 誤判成本 0.8861 極高被低估率 0.3171 Top10%_極高Recall 0.4390
+  序位 HGB 最小誤判成本                      macro_f1 0.4992 recall_3 0.8296 誤判成本 0.7769 極高被低估率 0.1704 Top10%_極高Recall 0.4390
+  HGB 等級迴歸 照比例切                      macro_f1 0.5406 recall_3 0.6810 誤判成本 0.8881 極高被低估率 0.3190 Top10%_極高Recall 0.4383
+結果已存到 /Users/weixiang/Desktop/畢專資料處理_train/ml/experiments/實驗27_各方法改用64個特徵/實驗17_序位分類與誤判成本_老師建議三/結果/實驗17結果.json
+######## 實驗17 完成（104 秒）
+{"protocol": ["features", "label", "seeds", "hgb", "xgb", "cut"], "CV 折1（110→111）": ["訓練比例", "訓練資料 事故數 平均／變異數", "前一年事故數（不用模型）", "GLM 因共線剔除的欄位", "GLM Poisson", "GLM Negative Binomial", "HGB-Poisson", "XGBoost Poisson", "RF 分類器 argmax", "RF 分類器 期望等級＋照比例切"], "CV 折2（110+111→112）": ["訓練比例", "訓練資料 事故數 平均／變異數", "前一年事故數（不用模型）", "GLM 因共線剔除的欄位", "GLM Poisson", "GLM Negative Binomial", "HGB-Poisson", "XGBoost Poisson", "RF 分類器 argmax", "RF 分類器 期望等級＋照比例切"], "113 年": ["訓練比例", "訓練資料 事故數 平均／變異數", "前一年事故數（不用模型）", "GLM 因共線剔除的欄位", "GLM Poisson", "GLM Negative Binomial", "HGB-Poisson", "XGBoost Poisson", "RF 分類器

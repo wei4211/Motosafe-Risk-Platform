@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="640" viewBox="0 -20 2400 640" font-family="PingFang TC, Heiti TC, sans-serif">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="18" refY="10" orient="auto"><path d="M0,2 L20,10 L0,18 z" fill="#555"/></marker></defs>
+<rect y="-20" width="2400" height="640" fill="#fff"/>
+<g font-size="32" font-weight="700" fill="#222"><text x="50" y="52">路口說明（離線計算）</text><text x="50" y="342">路線說明（使用者查詢時產生）</text></g>
+<g fill="#f0efeb" stroke="#aaa" stroke-width="3">
+<rect x="50" y="76" width="500" height="170" rx="16"/><rect x="650" y="76" width="500" height="170" rx="16"/><rect x="1250" y="76" width="500" height="170" rx="16"/>
+<rect x="50" y="366" width="500" height="170" rx="16"/><rect x="650" y="366" width="500" height="170" rx="16"/><rect x="1250" y="366" width="500" height="170" rx="16"/></g>
+<g fill="#f0efeb" stroke="#444" stroke-width="4"><rect x="1850" y="76" width="500" height="170" rx="16"/><rect x="1850" y="366" width="500" height="170" rx="16"/></g>
+<g text-anchor="middle" fill="#222">
+<text x="300" y="146" font-size="36" font-weight="700">路口期望事故數預測</text><text x="300" y="200" font-size="28" fill="#555">XGBoost Poisson（64 個特徵）</text>
+<text x="900" y="146" font-size="36" font-weight="700">SHAP 主要因素</text><text x="900" y="200" font-size="28" fill="#555">3 個提高、1 個降低風險</text>
+<text x="1500" y="146" font-size="36" font-weight="700">存入平台資料</text><text x="1500" y="200" font-size="28" fill="#555">等級、期望事故數、主要因素</text>
+<text x="2100" y="140" font-size="36" font-weight="700">點選路口時顯示</text><text x="2100" y="190" font-size="28" fill="#555">四級等級、期望事故數與因素</text><text x="2100" y="226" font-size="26" fill="#555">（統計關聯，非因果）</text>
+<text x="300" y="436" font-size="36" font-weight="700">風險感知路線規劃</text><text x="300" y="490" font-size="28" fill="#555">最快、平衡、最安全路線</text>
+<text x="900" y="436" font-size="36" font-weight="700">統計各路線</text><text x="900" y="490" font-size="28" fill="#555">時間、沿途期望事故數、高風險路口數</text>
+<text x="1500" y="436" font-size="36" font-weight="700">規則式文字模板</text><text x="1500" y="490" font-size="28" fill="#555">比較較安全路線與最快路線</text>
+<text x="2100" y="430" font-size="36" font-weight="700">輸出路線說明</text><text x="2100" y="480" font-size="28" fill="#555">附「非個人事故機率」提醒</text><text x="2100" y="516" font-size="26" fill="#555">雨天另標示情境假設</text></g>
+<g stroke="#555" stroke-width="3" fill="none" marker-end="url(#a)">
+<line x1="550" y1="161" x2="646" y2="161"/><line x1="1150" y1="161" x2="1246" y2="161"/><line x1="1750" y1="161" x2="1846" y2="161"/>
+<line x1="550" y1="451" x2="646" y2="451"/><line x1="1150" y1="451" x2="1246" y2="451"/><line x1="1750" y1="451" x2="1846" y2="451"/></g>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1700" viewBox="0 0 1920 1700" font-family="PingFang TC, Heiti TC, sans-serif">
+<defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="18" refY="10" orient="auto"><path d="M0,2 L20,10 L0,18 z" fill="#555"/></marker></defs>
+<rect width="1920" height="1700" fill="#fff"/>
+<g fill="none" stroke="#222" stroke-width="4">
+<rect x="60" y="40" width="1320" height="300" rx="30"/><rect x="60" y="420" width="1320" height="860" rx="30"/><rect x="60" y="1360" width="1320" height="300" rx="30"/></g>
+<g font-size="40" font-weight="700" fill="#222"><text x="112" y="110">使用者介面層</text><text x="112" y="490">核心運算層</text><text x="112" y="1430">資料儲存層</text><text x="1660" y="525" text-anchor="middle">外部 API</text></g>
+<g font-size="28" fill="#444"><text x="112" y="160">MapLibre GL JS　OpenFreeMap 底圖　響應式網頁</text><text x="112" y="540">FastAPI　離線預測資料查表　路網圖論（Dijkstra）</text></g>
+<g fill="#f0efeb" stroke="#aaa" stroke-width="3">
+<rect x="132" y="196" width="400" height="104" rx="14"/><rect x="572" y="196" width="400" height="104" rx="14"/>
+<rect x="120" y="580" width="372" height="144" rx="14"/><rect x="534" y="580" width="372" height="144" rx="14"/><rect x="948" y="580" width="372" height="144" rx="14"/>
+<rect x="120" y="800" width="580" height="184" rx="14"/><rect x="740" y="800" width="580" height="184" rx="14"/>
+<rect x="120" y="1464" width="580" height="160" rx="14"/><rect x="740" y="1464" width="580" height="160" rx="14"/></g>
+<g fill="#fff" stroke="#222" stroke-width="3"><rect x="1440" y="564" width="440" height="120" rx="14"/><rect x="1440" y="708" width="440" height="120" rx="14"/><rect x="1440" y="852" width="440" height="120" rx="14"/><rect x="1440" y="996" width="440" height="120" rx="14"/></g>
+<g font-size="32" fill="#222" text-anchor="middle"><text x="332" y="260">手機瀏覽器</text><text x="772" y="260">桌機瀏覽器</text></g>
+<rect x="1010" y="200" width="44" height="44" rx="6" fill="#34A853"/><rect x="1095" y="200" width="44" height="44" rx="6" fill="#FBBC04"/><rect x="1180" y="200" width="44" height="44" rx="6" fill="#FA7B17"/><rect x="1265" y="200" width="44" height="44" rx="6" fill="#EA4335"/>
+<g font-size="28" fill="#222" text-anchor="middle"><text x="1032" y="288">低</text><text x="1117" y="288">中</text><text x="1202" y="288">高</text><text x="1287" y="288">極高</text></g>
+<g text-anchor="middle" fill="#222">
+<text x="306" y="640" font-size="32" font-weight="700">① 解析輸入</text><text x="306" y="690" font-size="26" fill="#555">地址、定位或點選地圖</text>
+<text x="720" y="640" font-size="32" font-weight="700">② 天氣取得</text><text x="720" y="690" font-size="26" fill="#555">中央氣象署 API／手動晴雨</text>
+<text x="1134" y="640" font-size="32" font-weight="700">③ 風險查詢</text><text x="1134" y="690" font-size="26" fill="#555">路口與路段期望事故數</text>
+<text x="1030" y="860" font-size="32" font-weight="700">④ 風險感知路徑規劃</text><text x="1030" y="910" font-size="26" fill="#555">Dijkstra：時間＋λ×期望事故數</text><text x="1030" y="952" font-size="26" fill="#555">最快 λ＝0、平衡 λ＝5、最安全 λ＝10</text>
+<text x="410" y="860" font-size="32" font-weight="700">⑤ 說明文字（規則式）</text><text x="410" y="910" font-size="26" fill="#555">比較各路線時間與沿途期望事故數</text><text x="410" y="952" font-size="26" fill="#555">路口列出 SHAP 主要因素</text>
+<text x="410" y="1525" font-size="32" font-weight="700">路網與風險資料</text><text x="410" y="1578" font-size="26" fill="#555">路口／路段期望事故數、四級等級、主要因素</text>
+<text x="1030" y="1525" font-size="32" font-weight="700">XGBoost Poisson 離線預測</text><text x="1030" y="1578" font-size="26" fill="#555">64 個特徵；SHAP 主要因素預先計算</text>
+<text x="1660" y="614" font-size="32" font-weight="700">Google 地理編碼</text><text x="1660" y="660" font-size="26" fill="#555">地址轉座標</text>
+<text x="1660" y="758" font-size="32" font-weight="700">中央氣象署</text><text x="1660" y="804" font-size="26" fill="#555">即時天氣觀測</text>
+<text x="1660" y="902" font-size="32" font-weight="700">OpenFreeMap</text><text x="1660" y="948" font-size="26" fill="#555">地圖底圖</text>
+<text x="1660" y="1046" font-size="32" font-weight="700">OpenStreetMap</text><text x="1660" y="1092" font-size="26" fill="#555">路網資料</text></g>
+<rect x="380" y="1080" width="680" height="148" rx="14" fill="#1f1f1f"/>
+<text x="720" y="1140" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">輸出整合</text>
+<text x="720" y="1192" font-size="28" fill="#fff" text-anchor="middle">路線風險地圖（四級）＋路線比較與說明</text>
+<g stroke="#555" stroke-width="3" fill="none" marker-end="url(#a)">
+<line x1="660" y1="342" x2="660" y2="414"/><line x1="724" y1="418" x2="724" y2="346"/>
+<line x1="492" y1="652" x2="530" y2="652"/><line x1="906" y1="652" x2="944" y2="652"/>
+<line x1="1134" y1="724" x2="1134" y2="796"/><line x1="740" y1="892" x2="704" y2="892"/>
+<line x1="410" y1="984" x2="580" y2="1076"/><line x1="1030" y1="984" x2="860" y2="1076"/></g>
+<g stroke="#777" stroke-width="3" fill="none" stroke-dasharray="10 8" marker-end="url(#a)">
+<line x1="1438" y1="624" x2="1386" y2="624"/><line x1="1438" y1="768" x2="1386" y2="768"/><line x1="1438" y1="912" x2="1386" y2="912"/><line x1="1438" y1="1056" x2="1386" y2="1056"/></g>
+<line x1="692" y1="1282" x2="692" y2="1358" stroke="#555" stroke-width="3"/>
+</svg>
